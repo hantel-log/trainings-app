@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 
-export const SEITEN = ['heute', 'training', 'fortschritt', 'einstellungen'] as const;
+export const SEITEN = ['heute', 'training', 'fortschritt', 'einstellungen', 'hanteln', 'baender', 'backup'] as const;
 export type Seite = (typeof SEITEN)[number];
 
 function seiteAusAdresse(): Seite {

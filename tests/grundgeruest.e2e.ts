@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const SEITEN = [
+  ['heute', 'Heute'], ['training', 'Training'], ['fortschritt', 'Fortschritt'], ['einstellungen', 'Einstellungen'],
+  ['hanteln', 'Hanteln'], ['baender', 'Bänder'], ['backup', 'Backup'],
+] as const;
+
 const fehlerJeSeite = new WeakMap<Page, string[]>();
 
 test.beforeEach(({ page }) => {
@@ -70,9 +75,9 @@ test('verbietet Verbindungen nach außen', async ({ page }) => {
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`passt ins Bild (${colorScheme})`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme });
-    for (const seite of ['heute', 'training', 'fortschritt', 'einstellungen']) {
+    for (const [seite, titel] of SEITEN) {
       await page.goto(`./#/${seite}`);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(seite, 'i'));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
       const zuBreit = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );

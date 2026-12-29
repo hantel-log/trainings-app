@@ -33,5 +33,9 @@ export const EINSTIEG_TAGE = 14;
 export const ZIEL_RIR = [1, 2] as const;
 export const ZIEL_RIR_EINSTIEG = [2, 3] as const;
 
+/** Erinnerung ans Backup */
+export const BACKUP_NACH_TAGEN = 7;
+export const BACKUP_NACH_TRAININGS = 4;
+
 /** Gegen Rundungsfehler beim Vergleichen */
 export const EPSILON = 1e-6;

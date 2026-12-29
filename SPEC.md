@@ -113,6 +113,8 @@ Leiste unten: **Heute · Training · Fortschritt**, ab Phase 2 **Essen**, ab Pha
 - Zähler: Tage in Folge, Einheiten diese Woche, insgesamt.
 
 ### 3.7 Einstellungen
+Beim Hantelbestand stehen sofort alle möglichen Gewichte darunter, getrennt für zwei Hanteln und eine Hantel. So fallen Tippfehler auf.
+
 Hantelbestand, Bänder, Pausenzeit, Hell/Dunkel, Ton/Vibration, Backup speichern und einspielen, CSV-Export, privates Paket einspielen, Speicherstatus, Version.
 
 ## 4. Startplan
@@ -290,6 +292,7 @@ Bänder werden in den Einstellungen mit Namen und Stärke-Reihenfolge angelegt. 
 - B1 mit gleichem Band: nie mehr Wdh als zuletzt. Das Training direkt nach einer Pause zählt nicht für B5.
 - Mehrere Pausen hintereinander: höchstens eine Stufe leichter als vor der ersten, Wdh wie zuletzt.
 - Noch keine Bänder angelegt: gleiche Regeln ohne Bandnamen, z. B. „nächst dünneres Band".
+- Ist das zuletzt benutzte Band archiviert: nächstleichteres vorhandenes Band ab `lo`. Gibt es keines, wählt der Nutzer selbst.
 
 Achtung: Das alte Trainingslog schlug auch beim Pushdown ein dünneres Band vor. Das war falsch herum und darf nicht übernommen werden.
 
@@ -403,6 +406,7 @@ interface Vorschlag {
 interface Training {
   id: string; datum: string; planTagId: string; status: 'laufend' | 'fertig';
   beginn: string; ende?: string;
+  pauseEnde?: string;                                    // laufender Pausentimer, übersteht einen Neustart
   uebungen: {
     uebungId: string; ziel: Ziel;                        // Kopie vom Trainingstag
     vorschlag?: Vorschlag;
@@ -411,7 +415,7 @@ interface Training {
 }
 interface Ergometer { id: string; datum: string; minuten: number; puls?: number }
 interface Gewicht { datum: string; kg: number }          // Schlüssel: datum
-interface Band { id: string; name: string; staerke: number }   // 1 = dünnstes
+interface Band { id: string; name: string; staerke: number; archiviert: boolean }   // 1 = dünnstes
 interface Einstellungen {
   id: 'app'; stangeKg?: number; scheiben: { kg: number; anzahl: number }[];
   pauseSek: number; ton: boolean; vibration: boolean;
@@ -462,6 +466,9 @@ interface Messung { datum: string; werte: Record<string, number> }
 
 **Grundsätze**
 - Jeder Satz wird sofort gespeichert, nicht erst am Ende.
+- Übungen, Lebensmittel und **Bänder** werden archiviert, nie gelöscht. Sonst verliert der Verlauf ihre Namen.
+- Altes Gewicht und Rückweg (Abschnitt 5.4) werden nicht gespeichert, sondern aus dem Verlauf berechnet. Dafür speichert jedes Training den ganzen Vorschlag samt Regel.
+- Der Startplan wird genau einmal angelegt, wenn die Datenbank entsteht. Neustart, Update und Einspielen legen nichts doppelt an und holen nichts Entferntes zurück.
 - Ziele und Nährwerte werden in den Eintrag kopiert. Planänderungen verändern nie den Verlauf.
 - Ein laufendes Training vom Vortag schließt die App beim nächsten Öffnen und behält alle Sätze.
 - Jede Phase bringt eine neue Dexie-Version mit Migration. Felder werden ergänzt, nicht umgedeutet.
@@ -470,7 +477,12 @@ interface Messung { datum: string; werte: Record<string, number> }
 - Eine JSON-Datei `trainings-app-backup-JJJJ-MM-TT.json` mit `format`, `formatVersion`, `appVersion`, `erstellt` und allen Tabellen. Bilder fehlen darin, sie stecken im Paket.
 - Speichern als Download, zusätzlich über Teilen, wenn das Handy es für die Datei erlaubt.
 - Einspielen: prüfen, Zusammenfassung zeigen („48 Trainings, 60 Gewichte"), bestätigen, dann in einer Transaktion ersetzen. Vorher bietet die App ein Backup des aktuellen Stands an. Bei Fehlern bleibt alles, wie es war.
-- Erinnerung nach 7 Tagen oder 4 Trainings ohne Backup.
+- Nach dem Speichern fragt die App: „Ist die Datei angekommen?" Erst nach „Ja" gilt das Backup als erledigt (`letztesBackup`) und die Erinnerung startet neu.
+- Abgelehnt werden leere, kaputte und fremde Dateien sowie Backups aus einer neueren Version, jeweils mit eigener Meldung. Der alte Stand bleibt.
+- Findet die Prüfung beim Speichern einen Fehler in den Daten, gibt die App die Datei trotzdem heraus und warnt. Als Backup zählt sie nicht.
+- Das private Paket bleibt beim Einspielen unverändert.
+- Einen Knopf „Alles löschen" gibt es nicht.
+- Erinnerung nach 7 Tagen oder 4 Trainings ohne Backup. Ganz ohne Trainings kommt sie nicht.
 - CSV-Export (Semikolon, Dezimalkomma, UTF-8 mit BOM): Sätze, Gewicht, ab Phase 2 Ernährung, ab Phase 3 Mobility.
 
 ## 8. Privates Paket
@@ -551,6 +563,11 @@ Weitere Abhängigkeiten nur nach Rückfrage.
 - `navigator.storage.persist()` anfragen und das Ergebnis in den Einstellungen zeigen.
 - Grenze: Löscht der Nutzer in Chrome die Website-Daten oder geht das Handy verloren, hilft nur das Backup.
 - Neue Version: Hinweis „Neu laden", nie automatisch während eines Trainings.
+
+**Zwei Fenster**
+- Ein Update der Datenbank oder das Einspielen darf nicht hängen bleiben. Blockiert ein anderes Fenster, sagt die App das und bricht das Einspielen nach 8 Sekunden ohne Änderung ab.
+- Das andere Fenster lädt nie von selbst neu, es zeigt einen Hinweis mit „Neu laden".
+- Ein Fenster mit alter App-Version schreibt nicht in eine neuere Datenbank.
 
 **Zeit**
 - Timer rechnen mit gespeicherter Endzeit, nicht mit heruntergezählten Sekunden.

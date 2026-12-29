@@ -39,6 +39,8 @@ export interface Band {
   name: string;
   /** 1 = dünnstes */
   staerke: number;
+  /** Wird nicht mehr vorgeschlagen, behält aber Namen und Stärke für den Verlauf. */
+  archiviert: boolean;
 }
 
 export interface Bestand {
@@ -62,6 +64,36 @@ export interface Vorschlag {
   anweisung: string;
   begruendung: string;
   hinweis?: string;
+}
+
+export interface PlanTag {
+  id: string;
+  name: string;
+  art: 'kraft' | 'ergometer' | 'pause';
+  /** 1 = Montag … 7 = Sonntag */
+  wochentage: number[];
+  uebungen: { uebungId: string; ziel: Ziel }[];
+}
+
+export interface TrainingsUebung {
+  uebungId: string;
+  /** Kopie vom Trainingstag */
+  ziel: Ziel;
+  vorschlag?: Vorschlag;
+  saetze: Satz[];
+  uebersprungen?: boolean;
+}
+
+export interface Training {
+  id: string;
+  datum: Tag;
+  planTagId: string;
+  status: 'laufend' | 'fertig';
+  beginn: string;
+  ende?: string;
+  /** Ende des laufenden Pausentimers, übersteht einen Neustart */
+  pauseEnde?: string;
+  uebungen: TrainingsUebung[];
 }
 
 /** Ein früheres Training dieser einen Übung. */

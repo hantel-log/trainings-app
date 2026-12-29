@@ -8,6 +8,9 @@
   --akzent: light-dark(#1f47e0, #8aa3ff);
   --auf-akzent: light-dark(#ffffff, #0b1020);
   --warnung: light-dark(#a8530a, #e3a64f);
+  --fehler: light-dark(#b3261e, #ff9a91);
+  /* Ränder von Bedienelementen: Kontrast mindestens 3:1 */
+  --rand: light-dark(#7a8691, #66717d);
   /* Schmale Schrift, die Android schon mitbringt */
   --titel: sans-serif-condensed, 'Roboto Condensed', 'Arial Narrow', sans-serif;
   --leiste-hoehe: 64px;
@@ -164,4 +167,314 @@ h2 {
 .leiste a[aria-current] {
   color: var(--akzent);
   font-weight: 600;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: var(--grund);
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--fehler);
+}
+
+button:disabled {
+  opacity: 0.4;
+}
+
+.knopf {
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.knopf.zweit {
+  border: 1px solid var(--rand);
+  background: var(--flaeche);
+  color: var(--text);
+}
+
+.knopf.breit {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.knopfreihe {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.knopfreihe .knopf {
+  flex: 1 1 auto;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+button.textknopf {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.eingabe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feld label,
+.neu label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.neu {
+  margin-top: 16px;
+}
+
+.fehlertext {
+  margin-top: 6px;
+  color: var(--fehler);
+}
+
+.warnung {
+  margin-top: 12px;
+  color: var(--warnung);
+}
+
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.zeilen > li {
+  border-top: 1px solid var(--linie);
+}
+
+.zeilen {
+  margin-top: 8px;
+}
+
+.scheibe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+}
+
+.scheibe > :first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.scheiben-kg {
+  font-weight: 600;
+}
+
+.stepper {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.stepper .feld {
+  width: 60px;
+}
+
+.stepper input {
+  text-align: center;
+}
+
+.stepper .fehlertext {
+  font-size: 13px;
+}
+
+.rund {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: var(--flaeche);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.gewichte {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.gewichte li {
+  padding: 6px 0;
+  border-radius: 6px;
+  background: var(--grund);
+  text-align: center;
+}
+
+.band {
+  padding: 12px 0;
+}
+
+.band-knoepfe {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.band-knoepfe .textknopf {
+  margin-left: auto;
+}
+
+.leer {
+  margin-top: 12px;
+}
+
+.dateiwahl input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.dateiwahl:focus-within {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 0;
+  border-top: 1px solid var(--linie);
+  text-align: right;
+}
+
+th {
+  font-weight: 400;
+}
+
+thead th,
+thead td {
+  border: 0;
+  color: var(--leise);
+  font-size: 14px;
+}
+
+th[scope='row'] {
+  text-align: left;
+}
+
+.frage {
+  margin-top: 12px;
+  padding: 12px;
+  border: 2px solid var(--akzent);
+  border-radius: 8px;
+}
+
+.menue {
+  padding: 0 16px;
+}
+
+.menue a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  text-decoration: none;
+}
+
+.menue a + a {
+  border-top: 1px solid var(--linie);
+}
+
+.vorspann {
+  margin-bottom: 12px;
+}
+
+.karte.heute {
+  border-color: var(--akzent);
+}
+
+.plankopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plankopf .leise {
+  white-space: nowrap;
+}
+
+.planzeile {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 10px 0;
+}
+
+.planzeile .ziel {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.planzeile .tipp {
+  font-size: 14px;
+}
+
+a.hinweis {
+  text-decoration: none;
+}
+
+.hinweis.ruhig {
+  border-color: var(--linie);
+}
+
+.meldung {
+  position: fixed;
+  inset: auto 12px calc(var(--leiste-hoehe) + 12px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 496px;
+  margin: 0 auto;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--flaeche);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+}
+
+.meldung.fehler {
+  border: 2px solid var(--fehler);
 }

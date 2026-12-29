@@ -5,9 +5,9 @@ import { anfrage, band, kh, saetze, SPEC_BESTAND } from './testhilfe.ts';
 import type { Anfrage, Band, VerlaufEintrag } from './typen.ts';
 
 const BAENDER: Band[] = [
-  { id: 'duenn', name: 'Dünn', staerke: 1 },
-  { id: 'mittel', name: 'Mittel', staerke: 2 },
-  { id: 'dick', name: 'Dick', staerke: 3 },
+  { id: 'duenn', name: 'Dünn', staerke: 1, archiviert: false },
+  { id: 'mittel', name: 'Mittel', staerke: 2, archiviert: false },
+  { id: 'dick', name: 'Dick', staerke: 3, archiviert: false },
 ];
 const TAG = '2027-01-04';
 const HILFE: Partial<Anfrage> = { uebung: { lasttyp: 'BAND', bandRolle: 'hilfe' }, baender: BAENDER };
@@ -78,6 +78,26 @@ describe('Band als Hilfe', () => {
     const v = vorschlag(anfrage(4, 8, [{ datum: TAG, saetze: saetze('8@1 8@1') }], '2027-01-07', { ...HILFE, baender: [] }));
     expect(v).toMatchObject({ regel: 'B4', anweisung: 'nächst dünneres Band' });
     expect(v.bandId).toBeUndefined();
+  });
+});
+
+describe('archivierte Bänder', () => {
+  const mitArchiv = (weg: string, verlauf: VerlaufEintrag[], rest: Partial<Anfrage> = HILFE) =>
+    vorschlag(anfrage(4, 8, verlauf, '2027-01-07', {
+      ...rest, baender: BAENDER.map((b) => ({ ...b, archiviert: b.id === weg })),
+    }));
+  it('überspringt sie beim Steigern', () => {
+    expect(mitArchiv('mittel', [band(TAG, 'dick', '8@1 8@1')])).toMatchObject({ regel: 'B4', bandId: 'duenn' });
+  });
+  it('ersetzt ein archiviertes Band durch das nächstleichtere', () => {
+    const v = mitArchiv('mittel', [band(TAG, 'mittel', '6@1 6@1')]);
+    expect(v).toMatchObject({ bandId: 'dick', wdh: [4, 4] });
+    expect(v.begruendung).toMatch(/Mittel benutzt du nicht mehr/);
+  });
+  it('schlägt nie von selbst ein schwereres vor', () => {
+    const v = mitArchiv('dick', [band(TAG, 'dick', '6@1 6@1')]);
+    expect(v.bandId).toBeUndefined();
+    expect(v.anweisung).toBe('Band selbst wählen');
   });
 });
 

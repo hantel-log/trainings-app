@@ -11,6 +11,7 @@ export const OHNE_BAND = 'ohne';
 interface Stufe {
   id: string;
   name: string;
+  archiviert: boolean;
 }
 
 /** Alle Stufen von leicht nach schwer. */
@@ -18,10 +19,32 @@ function stufenBilden(baender: Band[], hilfe: boolean): Stufe[] {
   const nachStaerke = [...baender].sort((a, b) => a.staerke - b.staerke);
   if (!hilfe) return nachStaerke;
   // Dickes Band hilft am meisten, ganz ohne Band ist es am schwersten.
-  return nachStaerke.length === 0 ? [] : [...nachStaerke.reverse(), { id: OHNE_BAND, name: 'ohne Band' }];
+  return nachStaerke.length === 0 ? [] : [...nachStaerke.reverse(), { id: OHNE_BAND, name: 'ohne Band', archiviert: false }];
 }
 
-export function bandVorschlag({ uebung, ziel, verlauf, baender, heute }: Anfrage): Vorschlag {
+/** Die nächstleichtere Stufe, die nicht archiviert ist. */
+const leichtereStufe = (stufen: Stufe[], platz: number): Stufe | undefined =>
+  stufen.slice(0, Math.max(0, platz)).findLast(({ archiviert }) => !archiviert);
+
+const alsLast = ({ id, name }: Stufe) => ({ bandId: id, anweisung: id === OHNE_BAND ? name : `Band ${name}` });
+
+export function bandVorschlag(anfrage: Anfrage): Vorschlag {
+  const vorschlag = nachRegeln(anfrage);
+  const stufen = stufenBilden(anfrage.baender, anfrage.uebung.bandRolle !== 'widerstand');
+  const platz = stufen.findIndex(({ id }) => id === vorschlag.bandId);
+  const stufe = stufen[platz];
+  if (!stufe?.archiviert) return vorschlag;
+
+  // Das Band gibt es nicht mehr. Schwerer wird es dadurch nie von selbst.
+  const ersatz = leichtereStufe(stufen, platz);
+  const last = ersatz ? alsLast(ersatz) : { anweisung: 'Band selbst wählen' };
+  return {
+    regel: vorschlag.regel, ...last, wdh: jeSatz(anfrage.ziel, anfrage.ziel.lo ?? 1),
+    begruendung: `Band ${stufe.name} benutzt du nicht mehr. ${ersatz ? `Darum leichter: ${last.anweisung}.` : 'Nimm eines, mit dem du den Bereich schaffst.'}`,
+  };
+}
+
+function nachRegeln({ uebung, ziel, verlauf, baender, heute }: Anfrage): Vorschlag {
   const hilfe = uebung.bandRolle !== 'widerstand';
   const lo = ziel.lo ?? 1;
   const stufen = stufenBilden(baender, hilfe);
@@ -41,16 +64,12 @@ export function bandVorschlag({ uebung, ziel, verlauf, baender, heute }: Anfrage
   const bandId = bandVon(letztes);
   const platz = rang(bandId);
   const jetzt = stufen[platz];
-  const benannt = (stufe: Stufe) => ({
-    bandId: stufe.id,
-    anweisung: stufe.id === OHNE_BAND ? stufe.name : `Band ${stufe.name}`,
-  });
   const gleiches = jetzt
-    ? benannt(jetzt)
+    ? alsLast(jetzt)
     : { ...(bandId === undefined ? {} : { bandId }), anweisung: bandId === OHNE_BAND ? 'ohne Band' : 'gleiches Band' };
   const zuletzt = `Letztes Mal ${wdhListe(saetze)} Wdh (${gleiches.anweisung}).`;
-  const leichter = platz > 0 ? stufen[platz - 1] : undefined;
-  const schwerer = platz >= 0 ? stufen[platz + 1] : undefined;
+  const leichter = leichtereStufe(stufen, platz);
+  const schwerer = platz >= 0 ? stufen.slice(platz + 1).find(({ archiviert }) => !archiviert) : undefined;
   const leichterText = hilfe ? 'nächst dickeres Band' : 'nächst dünneres Band';
   const schwererText = hilfe ? 'nächst dünneres Band' : 'nächst stärkeres Band';
 
@@ -66,7 +85,7 @@ export function bandVorschlag({ uebung, ziel, verlauf, baender, heute }: Anfrage
       };
     }
     if (pause >= LANGE_PAUSE_TAGE && (leichter || !jetzt)) {
-      const last = leichter ? benannt(leichter) : { anweisung: leichterText };
+      const last = leichter ? alsLast(leichter) : { anweisung: leichterText };
       return {
         regel: 'B1', ...last, wdh: jeSatz(ziel, lo),
         begruendung: `${einleitung} Starte eine Stufe leichter: ${last.anweisung}.`,
@@ -78,7 +97,7 @@ export function bandVorschlag({ uebung, ziel, verlauf, baender, heute }: Anfrage
   }
 
   // B2 Negative
-  if (hilfe && platz === 0 && Math.max(...saetze.map(({ wdh }) => wdh)) < lo) {
+  if (hilfe && jetzt && !leichter && Math.max(...saetze.map(({ wdh }) => wdh)) < lo) {
     return {
       regel: 'B2', ...gleiches, wdh: jeSatz(ziel, 3), anweisung: '3 bis 5 Negative, 4 bis 5 Sekunden ablassen',
       begruendung: `${zuletzt} Dicker geht es nicht, darum Kraft über langsames Ablassen aufbauen.`,
@@ -101,7 +120,7 @@ export function bandVorschlag({ uebung, ziel, verlauf, baender, heute }: Anfrage
   // B4 Steigern
   const geschafft = ziel.hi !== undefined && alleGeschafft(saetze, ziel.hi, ziel.hi);
   if (geschafft && (schwerer || !jetzt) && bandId !== OHNE_BAND) {
-    const last = schwerer ? benannt(schwerer) : { anweisung: schwererText };
+    const last = schwerer ? alsLast(schwerer) : { anweisung: schwererText };
     return {
       regel: 'B4', ...last, wdh: jeSatz(ziel, lo),
       begruendung: `Am ${tagKurz(letztes.datum)} hast du ${wdhListe(saetze)} Wdh geschafft (${gleiches.anweisung}), Ziel war ${ziel.hi}. Weiter geht es so: ${last.anweisung}.`,
@@ -120,7 +139,7 @@ export function bandVorschlag({ uebung, ziel, verlauf, baender, heute }: Anfrage
   ) {
     const grund = `Zweimal hintereinander zu schwer, zuletzt ${wdhListe(saetze)} Wdh (${gleiches.anweisung}).`;
     if (leichter || !jetzt) {
-      const last = leichter ? benannt(leichter) : { anweisung: leichterText };
+      const last = leichter ? alsLast(leichter) : { anweisung: leichterText };
       return { regel: 'B5', ...last, wdh: jeSatz(ziel, lo), begruendung: `${grund} Darum leichter: ${last.anweisung}.` };
     }
     return { regel: 'B5', ...gleiches, wdh: wieZuletzt(ziel, saetze), begruendung: `${grund} Leichter geht es nicht, bleib dabei.` };

@@ -56,3 +56,6 @@ export function tagKurz(tag: Tag): string {
   const [, monat, tagImMonat] = tag.split('-');
   return `${tagImMonat}.${monat}.`;
 }
+
+/** 1 = „Mo“ … 7 = „So“ */
+export const wochentagKurz = (nummer: number): string => (WOCHENTAGE[nummer - 1] ?? '').slice(0, 2);

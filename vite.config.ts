@@ -68,6 +68,7 @@ export default defineConfig({
     }),
   ],
   test: {
+    setupFiles: ['src/daten/test-datenbank.ts'],
     include: ['src/**/*.test.ts', 'skripte/**/*.test.ts'],
     env: { TZ: 'Europe/Berlin' },
   },
