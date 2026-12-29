@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lokalerTag, tagAusgeschrieben, wochentag } from './datum.ts';
+import { lokalerTag, plusTage, tagAusgeschrieben, tageZwischen, tagKurz, wochentag } from './datum.ts';
 
 describe('lokalerTag (Europe/Berlin)', () => {
   it('läuft in der richtigen Zeitzone', () => {
@@ -36,5 +36,17 @@ describe('Wochentag', () => {
   });
   it('lehnt anderes Format ab', () => {
     expect(() => wochentag('4.1.2027')).toThrow();
+  });
+});
+
+describe('Rechnen mit Tagen', () => {
+  it('zählt über Zeitumstellung, Monat und Jahr', () => {
+    expect(tageZwischen('2027-03-27', '2027-03-29')).toBe(2);
+    expect(tageZwischen('2027-10-30', '2027-11-01')).toBe(2);
+    expect(tageZwischen('2026-12-31', '2027-01-01')).toBe(1);
+    expect(plusTage('2028-02-28', 2)).toBe('2028-03-01');
+  });
+  it('schreibt kurz', () => {
+    expect(tagKurz('2027-01-04')).toBe('04.01.');
   });
 });

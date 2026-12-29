@@ -32,3 +32,27 @@ export function tagAusgeschrieben(tag: Tag): string {
   const { monat, tagImMonat } = zerlegen(tag);
   return `${WOCHENTAGE[wochentag(tag) - 1]}, ${tagImMonat}. ${MONATE[monat - 1]}`;
 }
+
+const MS_PRO_TAG = 86_400_000;
+
+function alsUtc(tag: Tag): number {
+  const { jahr, monat, tagImMonat } = zerlegen(tag);
+  return Date.UTC(jahr, monat - 1, tagImMonat);
+}
+
+/** Kalendertage von `von` bis `bis`. */
+export function tageZwischen(von: Tag, bis: Tag): number {
+  return Math.round((alsUtc(bis) - alsUtc(von)) / MS_PRO_TAG);
+}
+
+export function plusTage(tag: Tag, tage: number): Tag {
+  const d = new Date(alsUtc(tag) + tage * MS_PRO_TAG);
+  const zweistellig = (zahl: number) => String(zahl).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${zweistellig(d.getUTCMonth() + 1)}-${zweistellig(d.getUTCDate())}`;
+}
+
+/** Zum Beispiel „04.01.“. */
+export function tagKurz(tag: Tag): string {
+  const [, monat, tagImMonat] = tag.split('-');
+  return `${tagImMonat}.${monat}.`;
+}

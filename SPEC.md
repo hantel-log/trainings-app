@@ -93,7 +93,7 @@ Leiste unten: **Heute · Training · Fortschritt**, ab Phase 2 **Essen**, ab Pha
 - Übung wählen: Diagramm, schwerster Satz, bestes geschätztes Maximum (Epley), Liste der letzten 20 Trainings.
 - Band- und Körpergewichtsübungen: beste Wdh, bei Bändern mit Bandname.
 - Körpergewicht: Einzelwerte dünn, 7-Tage-Schnitt dick.
-- Woche: erledigte Einheiten und Sätze pro Muskelgruppe.
+- Woche: erledigte Einheiten und **direkte Sätze** pro Muskelgruppe. Jede Übung zählt nur für ihre Hauptgruppe, Nebenmuskeln zählen nicht.
 
 ### 3.4 Plan
 - Pro Einheit: sortieren, hinzufügen, dauerhaft tauschen, entfernen. Sätze, Wdh-Bereich, Pause.
@@ -152,12 +152,29 @@ Mi und Fr: Ergometer, Startwert 35 Min, nach 4 Wochen Vorschlag 45 Min. So: Paus
 
 `lateral` kommt zweimal pro Woche vor und hat **einen** gemeinsamen Verlauf.
 
+**Muskelgruppen** (nur die Hauptgruppe je Übung):
+
+| Gruppe | IDs | Direkte Sätze pro Woche |
+|---|---|---|
+| Brust | incline, pushup, flat, fly | 7 |
+| Rücken | pullA, row1, pullB, row2 | 8 |
+| Schultern | lateral (2×), rev, ohp | 8 |
+| Beine vorn | goblet, bulg | 4 |
+| Beine hinten | rdl | 2 |
+| Gesäß | hip | 2 |
+| Waden | calf | 2 |
+| Bizeps | curl | 2 |
+| Trizeps | closepress, pushdown | 4 |
+| Bauch | legraise, crunch | 4 |
+
 ## 5. Progressionsregeln
 
 Reine Funktion ohne Datenbank- oder UI-Zugriff:
-`vorschlag(verlauf, ziel, bestand, heute) → { gewicht | band, wdhProSatz, regel, begruendung }`
+`vorschlag({ uebung, ziel, verlauf, bestand, baender, heute }) → { regel, kg?, bandId?, wdh, anweisung, begruendung, hinweis? }`
 
 Die Zahlen sind nachvollziehbare Faustregeln, keine Messwerte. Der Nutzer kann jeden Vorschlag ignorieren. Es zählt immer, was tatsächlich eingetragen wurde.
+
+**Grundregel für alle Sonderfälle:** Im Zweifel gleiches Gewicht halten, nie schwerer vorschlagen als begründbar.
 
 ### 5.1 Begriffe
 - **Verlauf:** alle Trainings der Übung mit mindestens einem Satz, ohne das laufende.
@@ -166,6 +183,8 @@ Die Zahlen sind nachvollziehbare Faustregeln, keine Messwerte. Der Nutzer kann j
 - **w:** Gewicht des ersten gewerteten Satzes.
 - **eff:** auf RIR 1 umgerechnete Wdh: `eff = wdh + min(RIR, 3) − 1`. Fehlt RIR, gilt `eff = wdh`.
 - **w⁺ / w⁻:** nächstes einstellbares Gewicht über / unter w.
+- **Pause:** mindestens 14 Tage zwischen zwei Trainings der Übung. Lang ist sie ab 28 Tagen.
+- **Schreibweise:** `8@1` heißt 8 Wdh mit RIR 1.
 
 ### 5.2 Einstellbare Gewichte
 Eingabe: Stangengewicht und Anzahl je Scheibengröße (1,25 / 2 / 2,5 / 5 kg, erweiterbar).
@@ -176,16 +195,31 @@ Eingabe: Stangengewicht und Anzahl je Scheibengröße (1,25 / 2 / 2,5 / 5 kg, er
 
 Testfall: Stange 2 kg, je 4 Scheiben, `2KH` → 2; 4,5; 6; 7; 8,5; 9,5; 11; 12; 13,5; 14,5; 16; 17; 18,5; 19,5; 21; 23,5.
 
-**Bestand noch nicht eingetragen:** −/+ in 0,5-kg-Schritten. Statt R4 zeigt die App „nächste Stufe" ohne Kilozahl, sobald alle Sätze `eff ≥ hi + 2` haben. Heute erinnert daran, den Bestand einzutragen.
+**Bestand noch nicht eingetragen** (Stange oder Scheiben fehlen): −/+ in 0,5-kg-Schritten. Die Regeln nennen kein neues Gewicht in Kilo, sondern eine Richtung:
+
+| Regel | Text, zuletzt 22,5 kg |
+|---|---|
+| R1 | „etwa 10 % leichter als 22,5 kg", ab 28 Tagen „etwa 20 %" |
+| R2, Zwischenstufe | „etwa 10 % leichter als 30 kg" (altes Gewicht) |
+| R4 | „nächste Stufe über 22,5 kg", sobald alle Sätze `wdh ≥ hi` und `eff ≥ hi + 2` haben |
+| R5 | „eine Stufe leichter als 22,5 kg" |
+| R6 | „etwa 10 % leichter als 22,5 kg", einmalig |
+
+- R7 geht bis `hi + 2`.
+- Fehlt im Vorschlag die Kilozahl, bleibt das Gewichtsfeld leer. Sonst würde ein Tipp das alte Gewicht speichern.
+- Auf dem Rückweg darf das geschätzte Gewicht um 5 Prozentpunkte danebenliegen. Sonst käme man bei 26,5 statt 27 kg nie weiter.
+- Heute erinnert daran, den Bestand einzutragen.
 
 ### 5.3 Ziel-Wdh vor dem Steigern
 Je größer der Sprung, desto mehr Wdh vorher (Epley-Schätzung):
 
 ```
-nötig    = 30 · ( (w⁺/w) · (1 + (lo+1)/30) − 1 ) − 1
-zielWdh  = clamp( round(nötig), hi, hi+3 )
-erwartet = 30 · ( (w/w⁺) · (1 + (zielWdh+1)/30) − 1 ) − 1
+nötig            = 30 · ( (w⁺/w) · (1 + (lo+1)/30) − 1 ) − 1
+zielWdh          = clamp( round(nötig), hi, hi+3 )
+erwartet(z, eff) = 30 · ( (w/z) · (1 + (eff+1)/30) − 1 ) − 1
 ```
+
+`erwartet(z, eff)` sind die Wdh, die auf dem Gewicht z zu erwarten sind.
 
 | Bereich | w → w⁺ | Sprung | zielWdh | danach erwartet |
 |---|---|---|---|---|
@@ -195,38 +229,80 @@ erwartet = 30 · ( (w/w⁺) · (1 + (zielWdh+1)/30) − 1 ) − 1
 | 10–12 | 8 → 9 | 12,5 % | 15 | 9,9 |
 | 10–12 | 8 → 10,5 | 31,3 % | 15 | 4,0 → Sprung zu groß |
 
-**Sprung zu groß**, wenn `erwartet < lo − 1` (sonst würde R5 gleich wieder zurückstufen): Dann nicht steigern. Vorschlag: gleiches Gewicht, 3 Sekunden ablassen und 1 Sekunde Pause unten. Hinweis auf kleinere Scheiben. Erst bei `eff ≥ round(nötig)` in allen Sätzen steigern.
+**Sprung zu groß**, wenn `erwartet(w⁺, zielWdh) < lo − 1` (sonst würde R5 gleich wieder zurückstufen):
+- Statt zielWdh gilt `round(nötig)`, für R4 und als Obergrenze für R7. Beispiel 8 → 10,5 kg: 23 Wdh, danach erwartet etwa 10.
+- Höchstens 25 Wdh. Liegt `round(nötig)` darüber, wird nicht gesteigert. Sind die 25 geschafft: kleinere Scheiben, schwerere Variante oder 3 Sekunden ablassen und 1 Sekunde Pause unten. Das Tempo kommt erst hier, weil es die Wdh senkt.
 
 ### 5.4 Regeln für Hanteln
 Von oben nach unten, die erste passende gilt.
 
-| Regel | Bedingung | Vorschlag |
-|---|---|---|
-| **R0 Start** | Kein Verlauf | Kein Gewicht. „Nimm ein Gewicht, mit dem du den Bereich mit RIR 2 bis 3 schaffst." |
-| **R1 Pause** | Letztes Mal ≥ 14 Tage her (≥ 28 Tage) | Größtes einstellbares Gewicht ≤ 90 % (80 %) von w |
-| **R2 Nach Entlastung** | Letztes Mal galt R6 und wurde befolgt | Gewicht von vor der Entlastung |
-| **R3 Unvollständig** | Weniger als n Sätze oder ein gewerteter Satz leichter als w | w, erst alle Sätze damit schaffen |
-| **R4 Steigern** | Alle gewerteten Sätze `wdh ≥ hi` und `eff ≥ zielWdh`, Sprung nicht zu groß | w⁺, ab `lo` Wdh, mit Angabe „erwartet etwa …" |
-| **R5 Zu schwer** | In zwei Trainings hintereinander mit w hat kein Satz `eff ≥ lo − 1` | w⁻ |
-| **R6 Entlasten** | 4 Trainings hintereinander mit w, Summe `eff` in den letzten 3 nie über dem ersten | Einmal größtes Gewicht ≤ 90 % von w |
-| **R7 Halten** | Sonst | w, pro Satz 1 Wdh mehr, höchstens zielWdh. War RIR 0: gleiche Wdh |
+| Regel | Bedingung | Vorschlag | Wdh |
+|---|---|---|---|
+| **R0 Start** | Kein Verlauf | Kein Gewicht. „Nimm ein Gewicht, mit dem du den Bereich mit RIR 2 bis 3 schaffst." | ab `lo` |
+| **R1 Pause** | Letztes Mal ≥ 14 Tage her (≥ 28 Tage) | Leichter: 90 % (80 %), Untergrenze 80 % (70 %) | ab `lo` |
+| **R2 Rückkehr** | Nach R6 oder auf dem Rückweg nach einer Pause, siehe unten | Altes Gewicht oder Zwischenstufe | wie davor, Zwischenstufe ab `lo` |
+| **R3 Unvollständig** | Weniger als n Sätze oder ein gewerteter Satz leichter als w | w, erst alle Sätze damit schaffen | wie zuletzt, fehlende Sätze ab `lo` |
+| **R4 Steigern** | Alle gewerteten Sätze `wdh ≥ hi` und `eff ≥ zielWdh`. **Ausnahme** bei Sprung zu groß: `eff ≥ round(nötig)`, höchstens 25 | w⁺, mit Angabe „erwartet etwa …" | ab `lo` |
+| **R5 Zu schwer** | In zwei Trainings hintereinander mit w hat kein Satz `eff ≥ lo − 1` | w⁻, Untergrenze 70 % | ab `lo` |
+| **R6 Entlasten** | 4 Trainings hintereinander mit w, Summe `eff` in den letzten 3 nie über dem ersten | Einmal leichter: 90 %, Untergrenze 80 % | ab `lo` |
+| **R7 Halten** | Sonst | w | pro Satz 1 mehr, höchstens zielWdh, nie weniger als zuletzt. War RIR 0: gleiche Wdh |
 
-- **Höchstgewicht 40 kg erreicht:** statt R4 „einarmig, einbeinig oder langsamer ablassen".
+**Leichter werden (R1, R5, R6)**
+1. Größtes einstellbares Gewicht ≤ 90 % (80 %) von w. Bei R5 ist es w⁻.
+2. Liegt es unter der Untergrenze, w⁻ nehmen, falls das darüber liegt.
+3. Sonst bei w bleiben. Bei R1 und R6 dann 2 Wdh weniger pro Satz, bei R5 wie zuletzt.
+
+Die 2 Wdh werden nur einmal abgezogen. War schon das letzte Training eines nach R1 oder R6, bleiben die Wdh wie zuletzt: 10 → 8 → 8. Das gilt auch für Bänder und Körpergewicht.
+
+**Rückkehr (R2)**
+- **Nach R6:** direkt auf das Gewicht von vor der Entlastung, sie war geplant. Voraussetzung: R6 wurde befolgt.
+- **Nach einer Pause:** Der Rückweg läuft, solange w unter dem alten Gewicht liegt.
+  - Nach 14 bis 27 Tagen direkt auf das alte Gewicht. Ab 28 Tagen zuerst auf das größte Gewicht ≤ 90 % des alten, falls es über dem aktuellen liegt, dann auf das alte.
+  - Jede Stufe braucht in allen gewerteten Sätzen `wdh ≥ hi` und `eff ≥ hi + 2`. Zusätzlich muss für jeden Satz gelten: `erwartet(z, eff) ≥ lo − 1` **oder** RIR 3 und mehr. Bei so viel Reserve unterschätzt die Formel eher.
+  - R7 darf so lange bis mindestens `hi + 2` gehen. R4 gilt weiter, falls es früher greift.
+  - Eine weitere Pause rechnet vom alten Gewicht, geht aber nie höher als zuletzt: 30 → 27 → 27 kg. Dasselbe gilt für eine Pause direkt nach R6.
+  - Greift R5 oder R6, endet der Rückweg. Danach geht es normal weiter.
+
+**Zählung für R5 und R6:** nur Trainings nach der letzten Pause oder Entlastung. Das Training nach R1 oder R6 selbst zählt nicht mit.
+
+- **Ohne Wdh-Bereich** (eigene Übung): nur R7, 1 Wdh mehr.
+- **Schwerste Stufe erreicht** (40 kg oder alle Scheiben genutzt): R7 bis `hi + 2`, danach statt R4 „einarmig, einbeinig oder langsamer ablassen".
 - **Einstiegsphase:** In den ersten 14 Tagen ab dem ersten Training zeigt die App Ziel-RIR 2 bis 3. Die Regeln bleiben gleich.
-- **Im Cut** ergänzt R6: „Kraft halten ist im Defizit schon ein gutes Ergebnis."
+- **Im Cut** (ab Phase 2, vorher kennt die App das Ziel nicht) ergänzt R6: „Kraft halten ist im Defizit schon ein gutes Ergebnis."
 
 ### 5.5 Bänder und Körpergewicht
-Bänder werden in den Einstellungen mit Namen und Stärke-Reihenfolge angelegt.
+Bänder werden in den Einstellungen mit Namen und Stärke-Reihenfolge angelegt. **Leichter** heißt bei Hilfe dicker, bei Widerstand dünner. „Ohne Band" ist bei Hilfe die schwerste Stufe und wird als `bandId: 'ohne'` gespeichert. Es zählt das Band des ersten Satzes.
 
-| Typ | Bedingung | Vorschlag |
+**Bänder**, die erste passende Regel gilt:
+
+| Regel | Bedingung | Vorschlag |
 |---|---|---|
-| Band als **Hilfe** (Klimmzüge) | Alle Sätze `eff ≥ hi` | Nächst **dünneres** Band |
-| Band als **Hilfe** | Dickstes Band, bester Satz unter lo | 3 bis 5 Negative, 4 bis 5 Sekunden ablassen |
-| Band als **Widerstand** (Pushdown) | Alle Sätze `eff ≥ hi` | Nächst **stärkeres** Band |
-| Körpergewicht mit Bereich | Alle Sätze `eff ≥ hi` | Kleinstes Zusatzgewicht oder schwerere Variante |
-| Körpergewicht ohne Bereich | Immer | 1 Wdh mehr als letztes Mal |
+| **B0 Start** | Kein Verlauf | Band für den Bereich mit RIR 2 bis 3. Im Zweifel das leichtere |
+| **B1 Pause** | ≥ 14 Tage | Gleiches Band, ab `lo` |
+| **B1 Pause** | ≥ 28 Tage | Eine Stufe leichter, ab `lo`. Gibt es keine: gleiches Band |
+| **B2 Negative** | Hilfe, dickstes Band, bester Satz unter `lo` | 3 bis 5 Negative, 4 bis 5 Sekunden ablassen |
+| **B3 Unvollständig** | Weniger als n Sätze oder ein Satz mit leichterem Band als der erste | Band des ersten Satzes, erst alle Sätze damit |
+| **B4 Steigern** | Alle Sätze `wdh ≥ hi` und `eff ≥ hi` | Hilfe: nächst **dünneres** Band, nach dem dünnsten „ohne Band". Widerstand: nächst **stärkeres** Band |
+| **B5 Zu schwer** | In zwei Trainings hintereinander mit dem Band hat kein Satz `eff ≥ lo − 1` | Eine Stufe leichter, von „ohne Band" zum dünnsten |
+| **B6 Halten** | Sonst | Gleiches Band, pro Satz 1 Wdh mehr bis `hi`. War RIR 0: gleiche Wdh |
+
+- Stärkstes Widerstandsband oder „ohne Band" geschafft: B6 mit „mehr Wdh oder langsamer ablassen".
+- B1 mit gleichem Band: nie mehr Wdh als zuletzt. Das Training direkt nach einer Pause zählt nicht für B5.
+- Mehrere Pausen hintereinander: höchstens eine Stufe leichter als vor der ersten, Wdh wie zuletzt.
+- Noch keine Bänder angelegt: gleiche Regeln ohne Bandnamen, z. B. „nächst dünneres Band".
 
 Achtung: Das alte Trainingslog schlug auch beim Pushdown ein dünneres Band vor. Das war falsch herum und darf nicht übernommen werden.
+
+**Körpergewicht**, die erste passende Regel gilt. Zusatzgewicht ist eine einzelne Hantel (`1KH`):
+
+| Regel | Bedingung | Vorschlag |
+|---|---|---|
+| **K0 Start** | Kein Verlauf | Ab `lo`. Ohne Bereich: so viele saubere Wdh, wie mit RIR 1 bis 2 gehen |
+| **K1 Pause** | ≥ 14 Tage | 2 Wdh weniger pro Satz, nur einmal |
+| **K2 Unvollständig** | Weniger als n Sätze oder ein Satz mit weniger Zusatzgewicht als der erste | Erst alle Sätze schaffen |
+| **K3 Steigern** | Mit Bereich, alle Sätze `wdh ≥ hi` und `eff ≥ hi` | Kleinstes (nächstes) Zusatzgewicht oder schwerere Variante, ab `lo` |
+| **K4 Zu schwer** | Mit Bereich und Zusatzgewicht, zweimal hintereinander kein Satz `eff ≥ lo − 1` | Nächstkleineres Zusatzgewicht oder keines |
+| **K5 Halten** | Sonst | Mit Bereich: wie B6. Ohne Bereich: immer 1 Wdh mehr als letztes Mal |
 
 ### 5.6 Begründungen
 Immer mit echten Zahlen, höchstens zwei Sätze. Beispiele:
@@ -243,9 +319,24 @@ Immer mit echten Zahlen, höchstens zwei Sätze. Beispiele:
 | 6–8, 22,5 → 25 | 10@1, 10@1 | R4, 25 kg |
 | 6–8, 22,5 → 25 | 8@3, 8@3 | R4, 25 kg (eff 10) |
 | 10–12, 8 → 9 | 12@2, 12@2 | R7, 8 kg, Ziel 13 und 13 |
-| 10–12, 8 → 10,5 | 15@1, 15@1 | R7 mit „Sprung zu groß", 8 kg |
+| 10–12, 8 → 10,5 | 15@1, 15@1 | R7 mit „Sprung zu groß", 8 kg, Ziel 16 und 16 |
+| 10–12, 8 → 10,5 | 23@1, 23@1 | R4, 10,5 kg |
 | 6–8, 30 → 31 | 8@1 (nur ein Satz) | R3, 30 kg |
 | beliebig | letztes Training vor 15 Tagen | R1 |
+
+**Pause und Rückweg**, Bestand 24 / 27 / 30 kg, Bereich 6–8, wenn nicht anders angegeben:
+
+| Fall | Ergebnis |
+|---|---|
+| Lange Pause | 30 → 24 → 27 → 30 kg |
+| Kurze Pause | 30 → 27 → 30 kg |
+| Rückweg, 27 kg: 10@1, 10@1 | R2, 30 kg |
+| Rückweg, 27 kg: 8@1, 8@1 | R7, 27 kg, noch keine Rückkehr |
+| Rückweg, 4,5 → 6 kg, 10–12: 14@1, 14@1 | R7, 4,5 kg |
+| Rückweg, 4,5 → 6 kg, 10–12: 12@3, 12@3 | R2, 6 kg |
+| Zwei 15-Tage-Pausen | 30 → 27 → 27 kg |
+| 6 kg, leichter nur 4,5 kg, 15-Tage-Pausen | 6 kg, 10 → 8 → 8 Wdh |
+| R5 auf dem Rückweg | beendet den Rückweg |
 
 Dazu: Grenzwerte genau bei 14 und 28 Tagen, 40 kg, leerer Bestand, fehlendes RIR.
 
@@ -299,16 +390,22 @@ interface PlanTag {
   uebungen: { uebungId: string; ziel: Ziel }[];
 }
 interface Satz {
-  nr: number; kg?: number; bandId?: string; wdh: number;
+  nr: number; kg?: number; wdh: number;
+  bandId?: string;                                       // 'ohne' = ohne Band, fehlt = nicht eingetragen
   rir?: 0 | 1 | 2 | 3 | 4;                               // 4 = „4+"
   zeit: string;
+}
+interface Vorschlag {
+  regel: string; kg?: number; bandId?: string;           // kg fehlt, wenn die App keine Zahl nennen kann
+  wdh: number[];                                         // leer, wenn es keine Vorgabe gibt
+  anweisung: string; begruendung: string; hinweis?: string;
 }
 interface Training {
   id: string; datum: string; planTagId: string; status: 'laufend' | 'fertig';
   beginn: string; ende?: string;
   uebungen: {
     uebungId: string; ziel: Ziel;                        // Kopie vom Trainingstag
-    vorschlag?: { kg?: number; bandId?: string; wdh: number[]; regel: string; begruendung: string };
+    vorschlag?: Vorschlag;
     saetze: Satz[]; uebersprungen?: boolean;
   }[];
 }
