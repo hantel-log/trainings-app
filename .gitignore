@@ -1,0 +1,10 @@
+# Private Daten: nie ins öffentliche Repo
+private/
+
+# Erzeugte Dateien
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+*.local

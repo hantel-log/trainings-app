@@ -1,0 +1,167 @@
+:root {
+  color-scheme: light dark;
+  --grund: light-dark(#eceff2, #0d1013);
+  --flaeche: light-dark(#ffffff, #161a1f);
+  --text: light-dark(#14181c, #e8ebee);
+  --leise: light-dark(#5b6671, #8b95a0);
+  --linie: light-dark(#d5dbe1, #272d34);
+  --akzent: light-dark(#1f47e0, #8aa3ff);
+  --auf-akzent: light-dark(#ffffff, #0b1020);
+  --warnung: light-dark(#a8530a, #e3a64f);
+  /* Schmale Schrift, die Android schon mitbringt */
+  --titel: sans-serif-condensed, 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  --leiste-hoehe: 64px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--grund);
+  color: var(--text);
+  font: 16px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px
+    calc(var(--leiste-hoehe) + 24px + env(safe-area-inset-bottom));
+}
+
+h1,
+h2 {
+  font-family: var(--titel);
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: 32px;
+}
+
+h2 {
+  margin-bottom: 6px;
+  font-size: 22px;
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  margin-bottom: 16px;
+}
+
+.leise {
+  color: var(--leise);
+}
+
+.karte {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+
+.symbol {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.symbolknopf,
+.textknopf {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.textknopf {
+  color: var(--akzent);
+  font-weight: 600;
+}
+
+.knopf {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 600;
+}
+
+.hinweis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--warnung);
+  border-radius: 12px;
+  background: var(--flaeche);
+}
+
+.werte dt {
+  color: var(--leise);
+  font-size: 14px;
+}
+
+.werte dd + dt {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+}
+
+.leiste {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--linie);
+  background: var(--flaeche);
+}
+
+.leiste a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 174px;
+  height: var(--leiste-hoehe);
+  color: var(--leise);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.leiste a[aria-current] {
+  color: var(--akzent);
+  font-weight: 600;
+}
