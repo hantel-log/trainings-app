@@ -72,7 +72,7 @@ export function Pausentimer() {
         <div class="pause vorbei">
           <div role="alert">
             <strong>Pause vorbei</strong>
-            {name && <span>Weiter: {name}, Satz {satzNr}</span>}
+            {name && <span>Satz {satzNr}: {name}</span>}
           </div>
           <span class="seit">+{uhrText(-rest / 1000)}</span>
           <button type="button" class="pausenknopf" onClick={() => setzen(undefined)}>

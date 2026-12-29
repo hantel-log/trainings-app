@@ -64,9 +64,13 @@ function NeuerSatz({ training, eintrag, uebung, baender, bestand, zielRir, entwu
   const eingabe = vorgabe(eintrag, nr, entwurf.entwurf(uebung.id));
   const feldRef = useRef<HTMLDivElement>(null);
 
+  const fehltetRef = useRef(false);
+
   useEffect(() => {
-    if (!neuling) insBild(feldRef.current);
-  }, [neuling]);
+    // Auch nach einer Fehlermeldung, die hat den Inhalt verschoben.
+    if (fehlt === undefined && (!neuling || fehltetRef.current)) insBild(feldRef.current);
+    fehltetRef.current = fehlt !== undefined;
+  }, [neuling, fehlt]);
 
   const sichern = async (rir: Rir) => {
     const jetzt = Date.now();

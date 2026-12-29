@@ -752,8 +752,17 @@ textarea {
   color: var(--auf-akzent);
 }
 
+/* Eine Zeile je Text: So bleibt die Leiste bei jeder Schrift und jedem Namen gleich hoch. */
 .pause.vorbei div {
   flex: 1;
+  min-width: 0;
+}
+
+.pause.vorbei div > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pause.vorbei strong {

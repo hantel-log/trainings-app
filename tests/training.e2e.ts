@@ -122,33 +122,37 @@ test('erstes Mal: Anleitung, Pflichtfeld und fremdes Gewicht', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Satz 1 ändern' })).toContainText('48 kg × 6');
 });
 
-test('allererstes Training: RIR-Knöpfe liegen auch bei Klimmzügen mit Bändern und Timer frei', async ({ page }) => {
-  await uhr(page, '2027-01-11T18:00:00+01:00');
-  // Bänder sind da, aber noch kein einziges Training.
-  await einspielen(page, backupText({ ...mitLetztemMal(), trainings: [] }));
-  await page.goto('./#/heute');
-  await page.getByRole('button', { name: 'Starten' }).click();
-  await expect(page.getByText('Das heißt RIR und speichert den Satz.')).toBeVisible();
-  await kg(page).fill('16');
-  await rir(page, 1, '2').click();
-  await expect.poll(() => rirFrei(page)).toBe(true);
-  await kurzWarten(page);
-  await rir(page, 2, '2').click();
-  const klimmzug = karte(page, 'Klimmzüge mit Band, Obergriff breit');
-  await expect(klimmzug.getByRole('note')).toContainText('Im Zweifel das dickere.');
-  await expect(page.getByRole('timer')).toBeVisible();
-  await expect.poll(() => rirFrei(page)).toBe(true);
-  await kurzWarten(page);
-  // Ohne Band wird nicht gespeichert.
-  await rir(page, 1, '2').click();
-  await expect(page.getByText('Wähl zuerst dein Band.')).toBeVisible();
-  await klimmzug.getByRole('button', { name: 'Blau' }).click();
-  await page.clock.fastForward(160_000);
-  await expect(page.getByText('Pause vorbei')).toBeVisible();
-  await expect.poll(() => rirFrei(page)).toBe(true);
-  await rir(page, 1, '2').click();
-  await expect(klimmzug.getByRole('button', { name: 'Satz 1 ändern' })).toContainText('Band Blau × 4');
-});
+// Jedes Handy hat eine andere Schrift. Mit einer breiten brechen die Texte öfter um.
+for (const schrift of ['normal', 'Verdana, "DejaVu Sans"']) {
+  test(`allererstes Training: RIR-Knöpfe liegen auch bei Klimmzügen mit Bändern und Timer frei (${schrift})`, async ({ page }) => {
+    await uhr(page, '2027-01-11T18:00:00+01:00');
+    // Bänder sind da, aber noch kein einziges Training.
+    await einspielen(page, backupText({ ...mitLetztemMal(), trainings: [] }));
+    await page.goto('./#/heute');
+    if (schrift !== 'normal') await page.evaluate((name) => { document.body.style.fontFamily = name; }, schrift);
+    await page.getByRole('button', { name: 'Starten' }).click();
+    await expect(page.getByText('Das heißt RIR und speichert den Satz.')).toBeVisible();
+    await kg(page).fill('16');
+    await rir(page, 1, '2').click();
+    await expect.poll(() => rirFrei(page)).toBe(true);
+    await kurzWarten(page);
+    await rir(page, 2, '2').click();
+    const klimmzug = karte(page, 'Klimmzüge mit Band, Obergriff breit');
+    await expect(klimmzug.getByRole('note')).toContainText('Im Zweifel das dickere.');
+    await expect(page.getByRole('timer')).toBeVisible();
+    await expect.poll(() => rirFrei(page)).toBe(true);
+    await kurzWarten(page);
+    // Ohne Band wird nicht gespeichert.
+    await rir(page, 1, '2').click();
+    await expect(page.getByText('Wähl zuerst dein Band.')).toBeVisible();
+    await klimmzug.getByRole('button', { name: 'Blau' }).click();
+    await page.clock.fastForward(160_000);
+    await expect(page.getByText('Pause vorbei')).toBeVisible();
+    await expect.poll(() => rirFrei(page)).toBe(true);
+    await rir(page, 1, '2').click();
+    await expect(klimmzug.getByRole('button', { name: 'Satz 1 ändern' })).toContainText('Band Blau × 4');
+  });
+}
 
 test('ganzes Training offline: eintragen, neu laden, beenden, vergleichen', async ({ page, context }) => {
   await montagMitVerlauf(page);
@@ -212,7 +216,7 @@ test('Pausenende ist ohne Ton und Vibration deutlich zu sehen', async ({ page })
   await expect(timer).toContainText(/0:[345]\d/);
   await page.clock.fastForward(60_000);
   await expect(page.getByRole('alert')).toContainText('Pause vorbei');
-  await expect(page.getByRole('alert')).toContainText('Schrägbankdrücken KH, Satz 2');
+  await expect(page.getByRole('alert')).toContainText('Satz 2: Schrägbankdrücken KH');
   await expect(page.locator('.pausen-rahmen')).toBeVisible();
   await expect.poll(() => rirFrei(page)).toBe(true);
   await expect(page).not.toHaveTitle('vibriert');
