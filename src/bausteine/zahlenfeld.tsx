@@ -11,12 +11,18 @@ interface Eigenschaften {
   leerErlaubt?: boolean;
   einheit?: string;
   nameVerstecken?: boolean;
+  id?: string;
+  /** Von außen gemeldetes Problem, zum Beispiel ein fehlendes Gewicht */
+  problem?: string | undefined;
+  /** Meldet, ob das Eingetippte lesbar ist */
+  onGueltig?: (gueltig: boolean) => void;
   onWert: (wert: number | undefined) => void;
 }
 
 /** Nimmt Komma und Punkt an und speichert jede gültige Eingabe sofort. */
-export function Zahlenfeld({ name, wert, max, ganz = false, leerErlaubt = false, einheit, nameVerstecken = false, onWert }: Eigenschaften) {
-  const id = useId();
+export function Zahlenfeld({ name, wert, max, ganz = false, leerErlaubt = false, einheit, nameVerstecken = false, id: eigeneId, problem, onGueltig, onWert }: Eigenschaften) {
+  const zufallsId = useId();
+  const id = eigeneId ?? zufallsId;
   const [entwurf, setEntwurf] = useState<string>();
   const vorherRef = useRef(wert);
   const text = entwurf ?? (wert === undefined ? '' : zahl(wert));
@@ -27,7 +33,11 @@ export function Zahlenfeld({ name, wert, max, ganz = false, leerErlaubt = false,
     const gueltig = gelesen !== undefined && gelesen <= max && (!ganz || Number.isInteger(gelesen));
     return gueltig ? { gueltig, wert: gelesen } : { gueltig };
   };
-  const { gueltig } = entwurf === undefined ? { gueltig: true } : lesen(entwurf);
+  const { gueltig: lesbar } = entwurf === undefined ? { gueltig: true } : lesen(entwurf);
+  const gueltig = lesbar && problem === undefined;
+  const fehler = lesbar ? problem
+    : ganz ? `Bitte eine ganze Zahl von 0 bis ${max}. Nicht gespeichert.`
+    : `Bitte eine Zahl von 0 bis ${max}, z. B. 2,5. Nicht gespeichert.`;
 
   return (
     <div class="feld">
@@ -52,15 +62,16 @@ export function Zahlenfeld({ name, wert, max, ganz = false, leerErlaubt = false,
             setEntwurf(eingabe);
             const gelesen = lesen(eingabe);
             // Bei „100“ ist „10“ schon gespeichert. Ist das Ganze ungültig, gilt wieder der alte Wert.
+            onGueltig?.(gelesen.gueltig);
             onWert(gelesen.gueltig ? gelesen.wert : vorherRef.current);
           }}
-          onBlur={() => gueltig && setEntwurf(undefined)}
+          onBlur={() => lesbar && setEntwurf(undefined)}
         />
         {einheit && <span class="leise">{einheit}</span>}
       </div>
       {!gueltig && (
         <p id={`${id}-fehler`} class="fehlertext" role="alert">
-          {ganz ? `Bitte eine ganze Zahl von 0 bis ${max}. Nicht gespeichert.` : `Bitte eine Zahl von 0 bis ${max}, z. B. 2,5. Nicht gespeichert.`}
+          {fehler}
         </p>
       )}
     </div>

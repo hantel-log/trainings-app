@@ -1,6 +1,10 @@
+import { speichern } from '../bausteine/meldungen.tsx';
 import { useDaten } from '../bausteine/nutze-daten.ts';
 import { useHeute } from '../bausteine/nutze-heute.ts';
+import { trainingStarten } from '../daten/ablauf.ts';
 import { db } from '../daten/datenbank.ts';
+import { jetztIso } from '../daten/zeit.ts';
+import { fortschritt } from '../regeln/ablauf.ts';
 import { backupFaellig } from '../regeln/backup-erinnerung.ts';
 import { lokalerTag, tagAusgeschrieben, wochentag } from '../regeln/datum.ts';
 import { einstellbareGewichte } from '../regeln/gewichte.ts';
@@ -11,12 +15,46 @@ const laden = async () => ({
   tage: await db.planTage.toArray(),
 });
 
+function TrainingsKarte({ daten, heute }: { daten: Awaited<ReturnType<typeof laden>>; heute: string }) {
+  const { trainings, tage } = daten;
+  const laufend = trainings.find(({ status }) => status === 'laufend');
+  if (laufend) {
+    const { gemacht, gesamt } = fortschritt(laufend);
+    return (
+      <section class="karte heute" aria-label="Training">
+        <h2>{tage.find(({ id }) => id === laufend.planTagId)?.name ?? 'Training'}</h2>
+        <p class="leise">Läuft, {gemacht} von {gesamt} Sätzen</p>
+        <a class="knopf breit" href="#/training">Fortsetzen</a>
+      </section>
+    );
+  }
+  const einheit = tage.find(({ wochentage }) => wochentage.includes(wochentag(heute)));
+  const erledigt = trainings.some(({ datum, planTagId }) => datum === heute && planTagId === einheit?.id);
+  const starten = async (id: string) => {
+    if (await speichern(() => trainingStarten(db, id, heute, jetztIso()))) location.hash = '#/training';
+  };
+  return (
+    <section class="karte" aria-label="Training">
+      <h2>{einheit?.name ?? 'Kein Training geplant'}</h2>
+      {einheit?.art === 'kraft' && !erledigt ? (
+        <>
+          <p class="leise">{einheit.uebungen.length} Übungen</p>
+          <button type="button" class="knopf breit" onClick={() => void starten(einheit.id)}>Starten</button>
+        </>
+      ) : (
+        <p class="leise">
+          {erledigt ? 'Für heute erledigt.' : einheit?.art === 'ergometer' ? 'Eintragen kannst du das bald.' : 'Heute ist frei.'} Andere Einheiten startest du unter „Training“.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function Heute() {
   const heute = useHeute();
   const daten = useDaten(laden);
   const letztes = daten?.einstellungen?.letztesBackup;
   const backup = letztes ? { zeitpunkt: letztes, tag: lokalerTag(new Date(letztes)) } : undefined;
-  const einheit = daten?.tage.find(({ wochentage }) => wochentage.includes(wochentag(heute)));
   const ohneHanteln = daten?.einstellungen && einstellbareGewichte(daten.einstellungen, '2KH').length === 0;
   return (
     <>
@@ -39,12 +77,7 @@ export function Heute() {
           <span class="textknopf">Öffnen</span>
         </a>
       )}
-      {daten && (
-        <section class="karte">
-          <h2>{einheit?.name ?? 'Kein Training geplant'}</h2>
-          <p class="leise">Starten kannst du hier bald. Den ganzen Plan siehst du unter „Training“.</p>
-        </section>
-      )}
+      {daten && <TrainingsKarte daten={daten} heute={heute} />}
       {ohneHanteln && (
         <a class="hinweis ruhig" href="#/hanteln">
           <span>Trag deine Hanteln ein, dann passen die Gewichte.</span>

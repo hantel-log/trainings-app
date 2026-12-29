@@ -31,3 +31,30 @@ export async function einspielen(page: Page, text: string): Promise<void> {
   await page.getByRole('button', { name: 'Alles ersetzen' }).click();
   await page.getByText('Backup eingespielt.').waitFor();
 }
+
+export const ohneLaufendes = (daten: Daten): Daten => ({
+  ...daten, trainings: daten.trainings.filter(({ status }) => status === 'fertig'),
+});
+
+/** Erfundener Stand: Upper A am Montag, 04.01.2027 fertig. Am 11.01. ist die Einheit wieder dran. */
+export function mitLetztemMal(): Daten {
+  const daten = volleDaten();
+  const tag = daten.planTage.find(({ id }) => id === 'upper-a')!;
+  const saetze = (kg: number | undefined, bandId: string | undefined, ...wdh: number[]) =>
+    wdh.map((anzahl, i) => ({
+      nr: i + 1, wdh: anzahl, rir: 1 as const, zeit: `2027-01-04T17:${String(i).padStart(2, '0')}:00.000Z`,
+      ...(kg === undefined ? {} : { kg }), ...(bandId === undefined ? {} : { bandId }),
+    }));
+  const gemacht: Record<string, ReturnType<typeof saetze>> = {
+    incline: saetze(21, undefined, 7, 6), pullA: saetze(undefined, 'b-2', 6, 5), row1: saetze(24, undefined, 9, 8),
+    lateral: saetze(6, undefined, 12, 11), pushup: saetze(undefined, undefined, 15),
+  };
+  return {
+    ...daten,
+    trainings: [{
+      id: 't-montag', datum: '2027-01-04', planTagId: 'upper-a', status: 'fertig',
+      beginn: '2027-01-04T17:00:00.000Z', ende: '2027-01-04T18:00:00.000Z',
+      uebungen: tag.uebungen.map(({ uebungId, ziel }) => ({ uebungId, ziel, saetze: gemacht[uebungId] ?? [] })),
+    }],
+  };
+}

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { alleVorschlaege, volleDaten } from '../src/daten/testdaten.ts';
 import { einstellbareGewichte } from '../src/regeln/gewichte.ts';
-import { alsUpload, backupText, datenbankLesen, einspielen } from './hilfe.ts';
+import { alsUpload, backupText, datenbankLesen, einspielen, ohneLaufendes } from './hilfe.ts';
 
 const ueberschrift = (page: Page) => page.getByRole('heading', { level: 1 });
 
@@ -93,7 +93,8 @@ test('Startplan kommt genau einmal', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
     'Upper A', 'Lower', 'Ergometer', 'Upper B', 'Schulter, Arme, Core', 'Pause',
   ]);
-  await einspielen(page, backupText());
+  // Läuft ein Training, zeigt die Seite dieses statt des Plans.
+  await einspielen(page, backupText(ohneLaufendes(volleDaten())));
   const erwartet = await datenbankLesen(page);
   await page.goto('./#/training');
   await page.reload();

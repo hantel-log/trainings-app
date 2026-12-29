@@ -22,6 +22,11 @@ export function melden(art: Meldung['art'], text: string, aktion?: Meldung['akti
   setzen({ nr, art, text, ...(aktion ? { aktion } : {}) });
 }
 
+/** Nimmt einen Hinweis weg, dessen „Rückgängig“ nicht mehr passt. Fehler bleiben stehen. */
+export function hinweisSchliessen(): void {
+  if (meldung?.art === 'info') setzen(undefined);
+}
+
 /** Für jedes Schreiben in die Datenbank: Ein Fehler bleibt nie still. */
 export async function speichern(vorgang: () => Promise<void>): Promise<boolean> {
   try {

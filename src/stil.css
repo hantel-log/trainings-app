@@ -478,3 +478,335 @@ a.hinweis {
 .meldung.fehler {
   border: 2px solid var(--fehler);
 }
+
+a.knopf {
+  text-decoration: none;
+}
+
+/* Laufendes Training */
+.uebung {
+  /* Unter der Meldung, damit der Name der nächsten Übung zu sehen ist */
+  scroll-margin-top: calc(84px + env(safe-area-inset-top));
+}
+
+.uebung h2 {
+  margin: -16px;
+}
+
+.uebungskopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stand {
+  flex-shrink: 0;
+  color: var(--leise);
+  font: 600 16px system-ui, sans-serif;
+}
+
+.uebung h2 + * {
+  margin-top: 16px;
+}
+
+.vorschlag {
+  margin-top: 10px;
+}
+
+.vorschlag summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.vorschlag summary::-webkit-details-marker {
+  display: none;
+}
+
+.notiz {
+  margin-top: 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--akzent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.satz-alt {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--linie);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.satz-neu {
+  /* Platz für Leiste und „Pause vorbei“ */
+  scroll-margin-bottom: calc(var(--leiste-hoehe) + 124px + env(safe-area-inset-bottom));
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+}
+
+.stepper.breit {
+  align-items: flex-end;
+  margin-top: 8px;
+}
+
+.stepper.breit .feld {
+  flex: 1;
+  width: auto;
+  text-align: center;
+}
+
+.stepper.breit label {
+  margin-bottom: 2px;
+  color: var(--leise);
+  font-size: 14px;
+}
+
+.stepper.breit input {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.stepper.breit .rund {
+  width: 64px;
+}
+
+/* Die Fehlermeldung steht unter dem Feld, die Knöpfe bleiben neben der Zahl. */
+.stepper.breit:has(.fehlertext) {
+  align-items: flex-start;
+}
+
+.stepper.breit:has(.fehlertext) .rund {
+  margin-top: 22px;
+}
+
+.baenderwahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.baenderwahl .fehlertext {
+  width: 100%;
+}
+
+.wahl {
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: var(--flaeche);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.wahl[aria-pressed='true'],
+.rir-knopf[aria-pressed='true'] {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 700;
+}
+
+.rir {
+  margin-top: 14px;
+}
+
+.rir-knoepfe {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.rir-knopf {
+  height: 60px;
+  padding: 0;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--akzent) 10%, var(--flaeche));
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rir-knopf.ziel {
+  border: 2px solid var(--akzent);
+}
+
+.ziel-rir {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.mehr {
+  margin-top: 12px;
+  border-top: 1px solid var(--linie);
+}
+
+.mehr > summary {
+  min-height: 48px;
+  color: var(--leise);
+  line-height: 48px;
+  cursor: pointer;
+}
+
+textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--rand);
+  border-radius: 8px;
+  background: var(--grund);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.tauschziel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.schalter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.schalter input {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--akzent);
+}
+
+/* Pausentimer */
+.pause {
+  --hoehe: 64px;
+  position: fixed;
+  inset: auto 0 calc(var(--leiste-hoehe) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--hoehe);
+  padding: 8px 16px;
+  border-top: 1px solid var(--linie);
+  background: var(--flaeche);
+}
+
+.restzeit {
+  flex: 1;
+  font-size: 30px;
+  text-align: center;
+}
+
+.pausenknopf {
+  min-width: 56px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pause.vorbei {
+  min-height: 92px;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+.pause.vorbei div {
+  flex: 1;
+}
+
+.pause.vorbei strong {
+  display: block;
+  font: 700 28px/1.1 var(--titel);
+}
+
+.pausen-rahmen {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  border: 8px solid var(--akzent);
+  pointer-events: none;
+  animation: blinken 0.5s 6 alternate;
+}
+
+@keyframes blinken {
+  to {
+    border-width: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pausen-rahmen {
+    animation: none;
+  }
+}
+
+body:has(.pause) main {
+  padding-bottom: calc(var(--leiste-hoehe) + 88px + env(safe-area-inset-bottom));
+}
+
+body:has(.pause) .meldung {
+  bottom: calc(var(--leiste-hoehe) + 76px + env(safe-area-inset-bottom));
+}
+
+body:has(.vorbei) .meldung {
+  bottom: calc(var(--leiste-hoehe) + 128px + env(safe-area-inset-bottom));
+}
+
+/* Im Training oben, damit „Rückgängig“ nie die RIR-Knöpfe verdeckt */
+body:has(.uebung) .meldung {
+  inset: calc(12px + env(safe-area-inset-top)) 12px auto;
+}
+
+body:has(.vorbei) main {
+  padding-bottom: calc(var(--leiste-hoehe) + 116px + env(safe-area-inset-bottom));
+}
+
+.karte > .zeilen:first-child {
+  margin-top: 0;
+}
+
+.karte > .zeilen:first-child > li:first-child {
+  border-top: 0;
+}

@@ -17,6 +17,9 @@ export async function einstellungenAendern(
   });
 }
 
+export const signalSetzen = (db: Datenbank, neu: Partial<Pick<Einstellungen, 'ton' | 'vibration'>>): Promise<void> =>
+  einstellungenAendern(db, (bisher) => ({ ...bisher, ...neu }));
+
 export const stangeSetzen = (db: Datenbank, kg: number | undefined): Promise<void> =>
   einstellungenAendern(db, (bisher) => {
     const neu = { ...bisher, stangeKg: kg };

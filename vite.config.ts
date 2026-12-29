@@ -57,8 +57,9 @@ export default defineConfig({
         orientation: 'portrait',
         start_url: './',
         scope: './',
-        background_color: '#eceff2',
-        theme_color: '#eceff2',
+        // Android färbt damit den Streifen unter der Leiste. Eine zweite Farbe für hell gibt es nicht.
+        background_color: '#161a1f',
+        theme_color: '#161a1f',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

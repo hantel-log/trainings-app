@@ -9,7 +9,9 @@ import { Training } from './ansichten/training.tsx';
 import { FensterHinweis } from './bausteine/fenster-hinweis.tsx';
 import { Leiste } from './bausteine/leiste.tsx';
 import { Meldungen } from './bausteine/meldungen.tsx';
+import { useAufraeumen } from './bausteine/nutze-aufraeumen.ts';
 import { useSeite, type Seite } from './bausteine/nutze-seite.ts';
+import { Pausentimer } from './bausteine/pausentimer.tsx';
 import { VersionsHinweis } from './bausteine/versions-hinweis.tsx';
 
 const ANSICHTEN: Record<Seite, ComponentType> = {
@@ -25,6 +27,7 @@ const ANSICHTEN: Record<Seite, ComponentType> = {
 export function App() {
   const seite = useSeite();
   const Ansicht = ANSICHTEN[seite];
+  useAufraeumen();
   return (
     <>
       <main>
@@ -34,6 +37,7 @@ export function App() {
         </FensterHinweis>
       </main>
       <Meldungen />
+      <Pausentimer />
       <Leiste aktiv={seite} />
     </>
   );

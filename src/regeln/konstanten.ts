@@ -37,5 +37,13 @@ export const ZIEL_RIR_EINSTIEG = [2, 3] as const;
 export const BACKUP_NACH_TAGEN = 7;
 export const BACKUP_NACH_TRAININGS = 4;
 
+/** Training */
+export const VERWAIST_NACH_STUNDEN = 3;
+export const HOECHSTES_HANDGEWICHT_KG = 200;
+export const HOECHSTE_EINGABE_WDH = 99;
+export const SCHRITT_OHNE_BESTAND_KG = 0.5;
+export const PAUSEN_SCHRITT_SEK = 15;
+export const HOECHSTE_PAUSE_SEK = 600;
+
 /** Gegen Rundungsfehler beim Vergleichen */
 export const EPSILON = 1e-6;

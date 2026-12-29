@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useDaten } from '../bausteine/nutze-daten.ts';
+import { signalGeben, signalVorbereiten } from '../bausteine/signal.ts';
+import { speichern } from '../bausteine/meldungen.tsx';
+import { signalSetzen } from '../daten/bestand.ts';
 import { db } from '../daten/datenbank.ts';
 import { speicherAnfragen, type SpeicherStatus } from '../daten/speicher.ts';
 import { lokalerTag, tagKurz } from '../regeln/datum.ts';
@@ -58,6 +61,29 @@ export function Einstellungen() {
           Backup <span class="leise">{stand?.app?.letztesBackup ? tagKurz(lokalerTag(new Date(stand.app.letztesBackup))) : 'Noch keins'}</span>
         </a>
       </nav>
+      {stand?.app && (
+        <section class="karte">
+          <h2>Pausenende</h2>
+          {([['ton', 'Ton'], ['vibration', 'Vibration']] as const).map(([feld, name]) => (
+            <label key={feld} class="schalter">
+              {name}
+              <input
+                type="checkbox"
+                checked={stand.app?.[feld] ?? false}
+                onChange={(ereignis) => {
+                  const an = ereignis.currentTarget.checked;
+                  signalVorbereiten();
+                  if (an) signalGeben({ ton: feld === 'ton', vibration: feld === 'vibration' });
+                  void speichern(() => signalSetzen(db, { [feld]: an }));
+                }}
+              />
+            </label>
+          ))}
+          <p class="leise">
+            Zu sehen ist das Ende immer. Bei gesperrtem Bildschirm oder in einer anderen App sind Ton und Vibration nicht sicher.
+          </p>
+        </section>
+      )}
       <section class="karte">
         <dl class="werte">
           <dt>Offline-Betrieb</dt>
