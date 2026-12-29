@@ -29,10 +29,13 @@ export function sperrlisteLesen(text: string): string[] {
     .filter((zeile) => zeile !== '' && !zeile.startsWith('#'));
 }
 
-/** Nur ganze Wörter, ohne Groß- und Kleinschreibung. */
+/** Ohne Groß- und Kleinschreibung. Es zählen ganze Wörter, mit Sternen (`*Begriff*`) auch Wortteile. */
 export function gefundeneBegriffe(text: string, begriffe: string[]): string[] {
   return begriffe.filter((begriff) => {
-    const muster = begriff.normalize('NFC').replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
-    return new RegExp(`(?<![\\p{L}\\p{N}])${muster}(?![\\p{L}\\p{N}])`, 'iu').test(text.normalize('NFC'));
+    const kern = begriff.normalize('NFC').replace(/^\*|\*$/g, '');
+    const muster = kern.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+    const davor = begriff.startsWith('*') ? '' : '(?<![\\p{L}\\p{N}])';
+    const danach = begriff.endsWith('*') ? '' : '(?![\\p{L}\\p{N}])';
+    return kern !== '' && new RegExp(`${davor}${muster}${danach}`, 'iu').test(text.normalize('NFC'));
   });
 }

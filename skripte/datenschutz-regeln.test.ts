@@ -33,4 +33,10 @@ describe('Datenschutz-Prüfung', () => {
     expect(gefundeneBegriffe('ist Übelkeit da', ['übelkeit'])).toEqual(['übelkeit']);
     expect(gefundeneBegriffe('aXb@example.org', ['a.b@example.org'])).toEqual([]);
   });
+  it('findet mit Sternen auch Wortteile', () => {
+    expect(gefundeneBegriffe('Bemusterung', ['*Muster*'])).toEqual(['*Muster*']);
+    expect(gefundeneBegriffe('Musterung', ['Muster*'])).toEqual(['Muster*']);
+    expect(gefundeneBegriffe('Bemusterung', ['Muster*'])).toEqual([]);
+    expect(gefundeneBegriffe('irgendwas', ['*', '**'])).toEqual([]);
+  });
 });
