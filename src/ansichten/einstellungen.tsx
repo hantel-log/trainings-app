@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useDaten } from '../bausteine/nutze-daten.ts';
 import { signalGeben, signalVorbereiten } from '../bausteine/signal.ts';
 import { speichern } from '../bausteine/meldungen.tsx';
-import { signalSetzen } from '../daten/bestand.ts';
+import { designSetzen, signalSetzen } from '../daten/bestand.ts';
 import { db } from '../daten/datenbank.ts';
 import { speicherAnfragen, type SpeicherStatus } from '../daten/speicher.ts';
 import { lokalerTag, tagKurz } from '../regeln/datum.ts';
@@ -61,6 +61,21 @@ export function Einstellungen() {
           Backup <span class="leise">{stand?.app?.letztesBackup ? tagKurz(lokalerTag(new Date(stand.app.letztesBackup))) : 'Noch keins'}</span>
         </a>
       </nav>
+      {stand?.app && (
+        <section class="karte">
+          <h2 id="aussehen">Aussehen</h2>
+          <div class="auswahl" role="group" aria-labelledby="aussehen">
+            {([['hell', 'Hell'], ['dunkel', 'Dunkel'], ['system', 'Wie Handy']] as const).map(([design, name]) => (
+              <button
+                key={design} type="button" class="wahl" aria-pressed={stand.app?.design === design}
+                onClick={() => void speichern(() => designSetzen(db, design))}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       {stand?.app && (
         <section class="karte">
           <h2>Pausenende</h2>

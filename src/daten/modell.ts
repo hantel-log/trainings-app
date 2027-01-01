@@ -13,6 +13,9 @@ export interface Gewicht {
   kg: number;
 }
 
+/** „system“: wie am Handy eingestellt */
+export type Design = 'system' | 'hell' | 'dunkel';
+
 export interface Einstellungen {
   id: 'app';
   stangeKg?: number;
@@ -21,7 +24,7 @@ export interface Einstellungen {
   pauseSek: number;
   ton: boolean;
   vibration: boolean;
-  design: 'system' | 'hell' | 'dunkel';
+  design: Design;
   /** Zeitpunkt des letzten Backups, dessen Ankunft bestätigt wurde */
   letztesBackup?: string;
 }
@@ -54,6 +57,10 @@ export function startEinstellungen(): Einstellungen {
     pauseSek: 150,
     ton: true,
     vibration: true,
-    design: 'system',
+    design: 'hell',
   };
 }
+
+/** Bis Version 1 stand „system“ überall, ohne dass es jemand auswählen konnte. Seitdem ist Hell der Standard. */
+export const designUebernehmen = (alt: Einstellungen): Einstellungen =>
+  (alt.design === 'system' ? { ...alt, design: 'hell' } : alt);

@@ -53,7 +53,7 @@ interface Props {
   kennung: string;
   uebung: Uebung;
   eingabe: Eingabe;
-  /** Von hier aus springt −/+, solange das Gewicht leer ist */
+  /** Gewicht vom letzten Mal. Zählt nur bei leerem Feld und ohne Bestand. */
   basisKg: number | undefined;
   bestand: Bestand;
   baender: Band[];
@@ -72,8 +72,7 @@ export function SatzEingabe(props: Props) {
   const { kennung, uebung, eingabe, basisKg, bestand, baender, fehlt, zielRir, gewaehlt, frage, rirName } = props;
   const { lasttyp } = uebung;
   const { kg, wdh, bandId } = eingabe;
-  const start = kg ?? (lasttyp === 'KG' ? 0 : basisKg);
-  const schritt = (richtung: -1 | 1) => (start === undefined ? undefined : gewichtSchritt(bestand, lasttyp, start, richtung));
+  const schritt = (richtung: -1 | 1) => gewichtSchritt(bestand, lasttyp, kg, richtung, basisKg);
   const gewichtName = lasttyp === '2KH' ? 'kg je Hand' : lasttyp === 'KG' ? 'kg Zusatz (leer = ohne)' : 'kg';
   const auswahl = [
     ...baender

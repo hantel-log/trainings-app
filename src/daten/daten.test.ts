@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs';
 import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { startPlan, startUebungen } from '../startdaten/startplan.ts';
 import {
-  backupBestaetigen, backupEinspielen, backupErstellen, backupPruefen, datenLesen, dateiName, type BackupProblem,
+  backupBestaetigen, backupEinspielen, backupErstellen, backupPruefen, datenLesen, dateiName, FORMAT_VERSION, type BackupProblem,
 } from './backup.ts';
-import { bandAendern, bandAnlegen, bandVerschieben, scheibenSetzen, stangeSetzen } from './bestand.ts';
+import { bandAendern, bandAnlegen, bandVerschieben, designSetzen, scheibenSetzen, stangeSetzen } from './bestand.ts';
 import { datenbankAnlegen, type Datenbank } from './datenbank.ts';
 import type { FensterLage } from './fenster.ts';
 import { neueId } from './id.ts';
@@ -64,7 +65,7 @@ describe('Startplan genau einmal', () => {
 
     // Ein späteres Update der Datenbank
     const neuer = datenbankAnlegen(name, () => undefined);
-    neuer.version(1.5).stores({ zusatz: 'id' });
+    neuer.version(3).stores({ zusatz: 'id' });
     await neuer.open().catch(() => undefined);
     neuer.close();
     const roh = await new Dexie(name).open();
@@ -81,7 +82,7 @@ describe('Startplan genau einmal', () => {
 });
 
 const huelle = (daten: unknown, rest: object = {}) => ({
-  format: 'trainings-app-backup', formatVersion: 1, appVersion: '0.0.0', erstellt: '2027-02-01T10:00:00.000Z', daten, ...rest,
+  format: 'trainings-app-backup', formatVersion: FORMAT_VERSION, appVersion: '0.0.0', erstellt: '2027-02-01T10:00:00.000Z', daten, ...rest,
 });
 
 describe('Vorschläge überleben Speichern, Neuladen und Backup', () => {
@@ -144,7 +145,7 @@ describe('Backup', () => {
     ['fremde Liste', () => '[1,2,3]', 'fremd'],
     ['JSON null', () => 'null', 'fremd'],
     ['gar kein JSON', () => '<html>Hallo</html>', 'fremd'],
-    ['neuere Version', () => JSON.stringify(huelle({ ganz: 'anders' }, { formatVersion: 2 })), 'neuer'],
+    ['neuere Version', () => JSON.stringify(huelle({ ganz: 'anders' }, { formatVersion: FORMAT_VERSION + 1 })), 'neuer'],
   ];
   it.each(faelle)('lehnt ab: %s', (_name, text, problem) => {
     expect(() => backupPruefen(text())).toThrow(expect.objectContaining({ problem }) as Error);
@@ -220,12 +221,51 @@ describe('Backup', () => {
   });
 });
 
+describe('Übernahme aus Version 1', () => {
+  const alteDatei = () => readFileSync('tests/backups/format-1.json', 'utf8');
+  type AlteDatei = { daten: Daten };
+  const mitHell = (daten: Daten): Daten => ({
+    ...daten, einstellungen: daten.einstellungen.map((e) => ({ ...e, design: 'hell' as const })),
+  });
+
+  it('altes Backup: alles bleibt, nur der nie gewählte Standard wird hell', async () => {
+    const { daten } = JSON.parse(alteDatei()) as AlteDatei;
+    expect(daten.einstellungen[0]?.design).toBe('system');
+    const db = oeffnen();
+    await backupEinspielen(db, backupPruefen(alteDatei()));
+    expect(sortiert(await datenLesen(db))).toEqual(sortiert(mitHell(daten)));
+  });
+  it('alte Datenbank am Handy: alles bleibt, das Aussehen wird hell', async () => {
+    const { daten } = JSON.parse(alteDatei()) as AlteDatei;
+    const alt = new Dexie(name);
+    alt.version(1).stores({
+      uebungen: 'id', planTage: 'id', trainings: 'id, datum, status', ergometer: 'id, datum',
+      gewichte: 'datum', baender: 'id', einstellungen: 'id', paket: 'id',
+    });
+    for (const [tabelle, zeilen] of Object.entries(daten)) await alt.table(tabelle).bulkAdd(zeilen as object[]);
+    alt.close();
+    expect(sortiert(await datenLesen(oeffnen()))).toEqual(sortiert(mitHell(daten)));
+  });
+  it('eine eigene Wahl bleibt, auch „Wie Handy“ im neuen Format', async () => {
+    const db = oeffnen();
+    expect((await datenLesen(db)).einstellungen[0]?.design).toBe('hell');
+    for (const design of ['system', 'dunkel'] as const) {
+      await designSetzen(db, design);
+      const text = await alsText(db);
+      await designSetzen(db, 'hell');
+      await backupEinspielen(db, backupPruefen(text));
+      expect((await datenLesen(neuLaden(db))).einstellungen[0]?.design).toBe(design);
+      await db.open();
+    }
+  });
+});
+
 describe('zwei Fenster', () => {
   it('altes Fenster macht einem Update Platz und schreibt nicht mehr', async () => {
     const alt = oeffnen();
     await alt.open();
     const neu = new Dexie(name);
-    neu.version(2).stores({ neu: 'id' });
+    neu.version(3).stores({ neu: 'id' });
     await neu.open();
     expect(lagen).toContain('veraltet');
     await expect(alt.gewichte.count()).rejects.toThrow();
@@ -233,7 +273,7 @@ describe('zwei Fenster', () => {
   });
   it('alte App schreibt nicht in eine neuere Datenbank', async () => {
     const neu = new Dexie(name);
-    neu.version(2).stores({ gewichte: 'datum' });
+    neu.version(3).stores({ gewichte: 'datum' });
     await neu.open();
     neu.close();
     await expect(oeffnen().gewichte.count()).rejects.toThrow();

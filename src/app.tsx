@@ -10,6 +10,7 @@ import { FensterHinweis } from './bausteine/fenster-hinweis.tsx';
 import { Leiste } from './bausteine/leiste.tsx';
 import { Meldungen } from './bausteine/meldungen.tsx';
 import { useAufraeumen } from './bausteine/nutze-aufraeumen.ts';
+import { useDesign } from './bausteine/nutze-design.ts';
 import { useSeite, type Seite } from './bausteine/nutze-seite.ts';
 import { Pausentimer } from './bausteine/pausentimer.tsx';
 import { VersionsHinweis } from './bausteine/versions-hinweis.tsx';
@@ -28,6 +29,7 @@ export function App() {
   const seite = useSeite();
   const Ansicht = ANSICHTEN[seite];
   useAufraeumen();
+  useDesign();
   return (
     <>
       <main>

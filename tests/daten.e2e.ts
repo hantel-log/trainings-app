@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { alleVorschlaege, volleDaten } from '../src/daten/testdaten.ts';
 import { einstellbareGewichte } from '../src/regeln/gewichte.ts';
-import { alsUpload, backupText, datenbankLesen, einspielen, ohneLaufendes } from './hilfe.ts';
+import { alsUpload, backupText, datenbankLesen, einspielen, mitDesign, ohneLaufendes } from './hilfe.ts';
 
 const ueberschrift = (page: Page) => page.getByRole('heading', { level: 1 });
 
@@ -205,8 +205,8 @@ test('Hanteln und Backup gehen auch offline', async ({ page, context }) => {
   expect(JSON.parse(await readFile(await (await download).path(), 'utf8'))).toMatchObject({ format: 'trainings-app-backup' });
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`gefüllte Ansichten passen ins Bild (${colorScheme})`, async ({ page }, info) => {
+for (const design of ['hell', 'dunkel'] as const) {
+  test(`gefüllte Ansichten passen ins Bild (${design})`, async ({ page }, info) => {
     const bild = async (name: string) => {
       const zuBreit = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
       expect(zuBreit).toBe(false);
@@ -214,12 +214,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const normal = page.viewportSize()!;
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       await page.setViewportSize({ width: normal.width, height });
-      await page.screenshot({ path: `test-results/bilder/${info.project.name}-${colorScheme}-${name}.png` });
+      await page.screenshot({ path: `test-results/bilder/${info.project.name}-${design}-${name}.png` });
       await page.setViewportSize(normal);
     };
-    await page.emulateMedia({ colorScheme });
     await page.goto('./#/backup');
-    await page.locator('input[type=file]').setInputFiles(alsUpload(backupText()));
+    await page.locator('input[type=file]').setInputFiles(alsUpload(backupText(mitDesign(volleDaten(), design))));
     await expect(page.getByRole('table')).toBeVisible();
     await bild('voll-einspielen');
     await page.getByRole('button', { name: 'Alles ersetzen' }).click();

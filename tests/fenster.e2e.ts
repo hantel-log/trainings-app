@@ -65,7 +65,7 @@ test('Datenbank-Update: altes Fenster macht Platz und bittet um Neuladen', async
   const ergebnis = await anderes.evaluate(
     () =>
       new Promise<string>((fertig) => {
-        const oeffnen = indexedDB.open('trainings-app', 20);
+        const oeffnen = indexedDB.open('trainings-app', 30);
         oeffnen.onsuccess = () => fertig('offen');
         oeffnen.onerror = () => fertig('fehler');
       }),

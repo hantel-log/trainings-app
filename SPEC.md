@@ -80,16 +80,19 @@ Leiste unten: **Heute · Training · Fortschritt**, ab Phase 2 **Essen**, ab Pha
 - Oben: Einheit wählen, Datum, Fortschritt (z. B. „3 von 9 Sätzen").
 - Pro Übung eine Karte: Bild (klein, Tipp vergrößert und wechselt Start/Ende), Name, Ziel, Tipp, Notiz, „Letztes Mal", Vorschlag mit „Warum?".
 - Pro Satz eine Zeile: Gewicht −/+, Wdh −/+, dann RIR-Knöpfe. **Der RIR-Knopf speichert den Satz und startet den Pausentimer.**
-- Gewicht und Wdh sind mit dem Vorschlag vorausgefüllt. −/+ beim Gewicht springt nur auf einstellbare Gewichte. Tipp auf die Zahl öffnet die Zifferntastatur. Von Hand gehen auch Gewichte außerhalb des Bestands bis 200 kg, z. B. eine Kettlebell.
+- Gewicht und Wdh sind mit dem Vorschlag vorausgefüllt. −/+ beim Gewicht springt nur auf einstellbare Gewichte. Ist das Feld leer, beginnt + beim leichtesten. Tipp auf die Zahl öffnet die Zifferntastatur. Von Hand gehen auch Gewichte außerhalb des Bestands bis 200 kg, z. B. eine Kettlebell.
 - Weitere Sätze übernehmen Gewicht oder Band vom Satz davor, solange der Nutzer sie nicht selbst geändert hat.
 - Nach dem RIR-Tipp gibt es kurz „Rückgängig". Ein doppelter Tipp speichert nur einen Satz.
 - Fehlt Gewicht, Band oder Wdh, speichert der RIR-Tipp nicht, sondern zeigt auf das leere Feld.
-- Ohne Verlauf steht auf der Karte, wie man das Startgewicht wählt und was RIR heißt.
-- Gespeicherte Sätze lassen sich antippen, ändern und löschen (mit „Rückgängig").
-- „+ Satz", „Übung heute tauschen", „Überspringen".
+- Das Ziel-RIR ist nur mit einem kleinen Punkt markiert. Ein Rahmen sähe aus wie eine Auswahl.
+- Ohne Verlauf steht auf der Karte nur ein Satz, wie man das Startgewicht wählt. Was RIR heißt und das Aufwärmen stehen hinter „Mehr".
+- Gespeicherte Sätze stehen als Liste mit Haken und Stift. Antippen öffnet sie zum Ändern und Löschen (mit „Rückgängig"). Der aktive Satz ist farbig abgesetzt.
+- Nach dem letzten geplanten Satz bleibt die Übung offen, mit zwei großen Knöpfen: „+ Satz" und „Nächste Übung" (Hauptknopf). Ist nichts mehr offen, heißt er „Training beenden".
+- „Übung heute tauschen", „Überspringen".
 - Einseitige Übungen: ein Eintrag für beide Seiten, es zählt die schwächere.
 - „1 bis 2 leichte Aufwärmsätze" als Hinweis nur bei der ersten Übung. Aufwärmsätze werden nicht gespeichert.
 - „Fertig": Zusammenfassung mit Vergleich zum letzten Mal.
+- Das zuletzt beendete Training steht oben im Reiter Training. Es lässt sich ansehen, und seine Sätze lassen sich dort ändern und löschen. Nur der letzte verbliebene Satz nicht, sonst wäre das Training leer. „Weitermachen" gibt es nur, wenn das Training das Datum von heute hat.
 
 **Pausentimer:** Leiste unten, Standard 2:30, pro Übung änderbar, ±15 s, abbrechbar. Am Ende Ton und Vibration (beides abschaltbar), dazu ein farbiger Rahmen um den ganzen Bildschirm und eine große Meldung, bis der Nutzer tippt, höchstens 15 Minuten. So reicht es auch bei stummem Handy. Der Bildschirm bleibt im Training an (Screen Wake Lock), nach jedem App-Wechsel neu angefordert. Nach 30 Minuten ohne Berührung darf er ausgehen. Bei gesperrtem Bildschirm oder anderer App ist das Signal nicht garantiert. Das steht so in den Einstellungen.
 
@@ -119,7 +122,9 @@ Leiste unten: **Heute · Training · Fortschritt**, ab Phase 2 **Essen**, ab Pha
 ### 3.7 Einstellungen
 Beim Hantelbestand stehen sofort alle möglichen Gewichte darunter, getrennt für zwei Hanteln und eine Hantel. So fallen Tippfehler auf.
 
-Hantelbestand, Bänder, Pausenzeit, Hell/Dunkel, Ton/Vibration, Backup speichern und einspielen, CSV-Export, privates Paket einspielen, Speicherstatus, Version.
+Aussehen: Hell, Dunkel oder Wie Handy. Standard ist Hell.
+
+Hantelbestand, Bänder, Pausenzeit, Aussehen, Ton/Vibration, Backup speichern und einspielen, CSV-Export, privates Paket einspielen, Speicherstatus, Version.
 
 ## 4. Startplan
 
@@ -478,6 +483,7 @@ interface Messung { datum: string; werte: Record<string, number> }
 - Ein Training behält immer das Datum vom Start.
 - Ein Training ohne einen einzigen Satz landet nicht im Verlauf und zählt weder für Vorschläge noch für Pausen.
 - Eingestellte, noch nicht gespeicherte Werte überstehen einen Neustart. Sie gehören nicht zum Backup.
+- Dexie-Version 2 und Backup-Format 2: Steht bei `design` noch der alte Standard `system`, wird daraus `hell`. Bis dahin konnte niemand etwas auswählen.
 - Jede Phase bringt eine neue Dexie-Version mit Migration. Felder werden ergänzt, nicht umgedeutet.
 
 **Backup**
@@ -582,7 +588,7 @@ Weitere Abhängigkeiten nur nach Rückfrage.
 
 **Gestaltung**
 - Für 360 bis 430 px Breite, einhändig. Tippflächen mindestens 48 px, RIR-Knöpfe eher 56 px.
-- Die Farben im Manifest sind dunkel. Android färbt damit den Streifen ganz unten, und das Manifest kennt nur eine Farbe für beide Modi.
+- Die Farben im Manifest sind hell wie die Leiste. Android färbt damit den Streifen ganz unten, und das Manifest kennt nur eine Farbe. Im dunklen Aussehen bleibt der Streifen deshalb hell.
 - Hell und dunkel, Kontrast mindestens WCAG AA, Zahlen mit fester Breite.
 - Optik am alten Trainingslog orientiert: ruhig, eine Spalte, eine Akzentfarbe.
 - Sprache Deutsch, „du", kurze Sätze.

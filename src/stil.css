@@ -1,19 +1,28 @@
 :root {
-  color-scheme: light dark;
-  --grund: light-dark(#eceff2, #0d1013);
-  --flaeche: light-dark(#ffffff, #161a1f);
+  color-scheme: light;
+  --grund: light-dark(#eceff2, #1a1f25);
+  --flaeche: light-dark(#ffffff, #262d35);
   --text: light-dark(#14181c, #e8ebee);
-  --leise: light-dark(#5b6671, #8b95a0);
-  --linie: light-dark(#d5dbe1, #272d34);
-  --akzent: light-dark(#1f47e0, #8aa3ff);
+  --leise: light-dark(#5b6671, #aab4bf);
+  --linie: light-dark(#d5dbe1, #3c4651);
+  --akzent: light-dark(#1f47e0, #9db2ff);
   --auf-akzent: light-dark(#ffffff, #0b1020);
   --warnung: light-dark(#a8530a, #e3a64f);
   --fehler: light-dark(#b3261e, #ff9a91);
   /* Ränder von Bedienelementen: Kontrast mindestens 3:1 */
-  --rand: light-dark(#7a8691, #66717d);
+  --rand: light-dark(#7a8691, #83909d);
   /* Schmale Schrift, die Android schon mitbringt */
   --titel: sans-serif-condensed, 'Roboto Condensed', 'Arial Narrow', sans-serif;
   --leiste-hoehe: 64px;
+}
+
+/* Gewählt in den Einstellungen, ohne Angabe hell */
+:root[data-design='dunkel'] {
+  color-scheme: dark;
+}
+
+:root[data-design='system'] {
+  color-scheme: light dark;
 }
 
 * {
@@ -544,27 +553,91 @@ a.knopf {
   overflow-wrap: anywhere;
 }
 
+.satzliste {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .satz-alt {
   display: grid;
-  grid-template-columns: 64px 1fr auto;
+  grid-template-columns: 28px 1fr 22px;
   align-items: center;
+  gap: 12px;
   width: 100%;
-  min-height: 48px;
-  margin-top: 8px;
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--linie);
-  background: none;
+  min-height: 56px;
+  padding: 6px 12px;
+  border: 1px solid var(--linie);
+  border-radius: 8px;
+  background: var(--grund);
   text-align: left;
   cursor: pointer;
 }
 
+.satz-alt strong,
+.satz-alt .leise {
+  display: block;
+  line-height: 1.3;
+}
+
+.satz-alt .leise {
+  font-size: 14px;
+}
+
+.haken {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  stroke-width: 3;
+}
+
+.stift {
+  width: 22px;
+  height: 22px;
+  color: var(--akzent);
+}
+
+/* Der aktive Satz: einzige farbige Fläche der Karte */
 .satz-neu {
   /* Platz für Leiste und „Pause vorbei“ */
   scroll-margin-bottom: calc(var(--leiste-hoehe) + 124px + env(safe-area-inset-bottom));
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--linie);
+  margin: 12px -8px 0;
+  padding: 12px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--akzent) 12%, var(--flaeche));
+  box-shadow: inset 0 0 0 2px var(--akzent);
+}
+
+.satzliste .satz-neu {
+  margin-top: 0;
+}
+
+.abschluss {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8px;
+  margin-top: 12px;
+  scroll-margin-bottom: calc(var(--leiste-hoehe) + 124px + env(safe-area-inset-bottom));
+}
+
+.abschluss .knopf {
+  min-height: 60px;
+  padding: 0 8px;
+}
+
+.abschluss .knopf:only-child {
+  grid-column: 1 / -1;
+}
+
+.zuletzt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 6px;
 }
 
 .stepper.breit {
@@ -600,6 +673,17 @@ a.knopf {
 
 .stepper.breit:has(.fehlertext) .rund {
   margin-top: 22px;
+}
+
+.auswahl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.auswahl .wahl {
+  padding: 0 6px;
 }
 
 .baenderwahl {
@@ -648,14 +732,34 @@ a.knopf {
   padding: 0;
   border: 1px solid var(--rand);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--akzent) 10%, var(--flaeche));
+  position: relative;
+  background: var(--flaeche);
   font-size: 22px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.rir-knopf.ziel {
-  border: 2px solid var(--akzent);
+/* Nur ein Punkt: Ein Rahmen sähe aus wie eine Auswahl. */
+.rir-knopf.ziel::after,
+.ziel-rir::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  content: '';
+}
+
+.rir-knopf.ziel::after {
+  position: absolute;
+  bottom: 7px;
+  left: calc(50% - 3px);
+  opacity: 0.55;
+}
+
+.ziel-rir::before {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: 2px;
 }
 
 .ziel-rir {
@@ -818,4 +922,8 @@ body:has(.vorbei) main {
 
 .karte > .zeilen:first-child > li:first-child {
   border-top: 0;
+}
+
+.korrektur .satzliste {
+  margin: 0 0 12px;
 }

@@ -57,12 +57,12 @@ export function LaufendesTraining({ training, daten, onBeendet }: Props) {
           <Uebungskarte
             key={eintrag.uebungId} training={training} eintrag={eintrag} uebung={uebung} uebungen={daten.uebungen} baender={daten.baender}
             bestand={daten.app ?? { scheiben: [] }} zielRir={zielRir(erstes, training.datum)} entwurf={entwurf}
-            neuling={!daten.trainings.some(hatSaetze)}
+            onBeenden={() => void beenden()}
             letztes={verlaufFuer(daten.trainings, uebung.id).at(-1)} offen={offen === uebung.id} erste={i === 0}
           />
         );
       })}
-      <button type="button" class={`knopf breit ${gemacht >= gesamt ? '' : 'zweit'}`} onClick={() => void beenden()}>
+      <button type="button" class="knopf breit zweit" onClick={() => void beenden()}>
         {mitSaetzen ? 'Fertig' : 'Training abbrechen'}
       </button>
       {!mitSaetzen && <p class="leise vorspann">Ohne einen Satz bleibt davon nichts gespeichert.</p>}

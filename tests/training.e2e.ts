@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { alsUpload, backupText, datenbankLesen, einspielen, mitLetztemMal } from './hilfe.ts';
+import type { Design } from '../src/daten/modell.ts';
+import { alsUpload, backupText, datenbankLesen, einspielen, mitDesign, mitLetztemMal } from './hilfe.ts';
 
 const uhr = (page: Page, zeit: string) => page.clock.install({ time: new Date(zeit) });
 const karte = (page: Page, name: string) => page.getByRole('region', { name });
@@ -15,12 +16,19 @@ const rirFrei = (page: Page) => page.evaluate(() => {
   });
 });
 const laufendes = async (page: Page) => (await datenbankLesen(page)).trainings.find(({ status }) => status === 'laufend');
+/** Nach dem letzten geplanten Satz bleibt die Übung offen, bis man weitergeht. */
+const naechsteUebung = (page: Page) => page.getByRole('button', { name: 'Nächste Übung' }).click();
+/** Jedes Handy hat eine andere Schrift. Mit einer breiten brechen die Texte öfter um. */
+const SCHRIFTEN = ['normal', 'Verdana, "DejaVu Sans"'];
+const schriftSetzen = async (page: Page, schrift: string): Promise<void> => {
+  if (schrift !== 'normal') await page.evaluate((name) => { document.body.style.fontFamily = name; }, schrift);
+};
 /** Der Doppeltipp-Schutz sperrt kurz nach jedem Satz. */
 const kurzWarten = (page: Page) => page.clock.fastForward(1000);
 
-async function montagMitVerlauf(page: Page): Promise<void> {
+async function montagMitVerlauf(page: Page, design: Design = 'hell'): Promise<void> {
   await uhr(page, '2027-01-11T18:00:00+01:00');
-  await einspielen(page, backupText(mitLetztemMal()));
+  await einspielen(page, backupText(mitDesign(mitLetztemMal(), design)));
   await page.goto('./#/heute');
   await page.getByRole('button', { name: 'Starten' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Upper A');
@@ -108,7 +116,7 @@ test('erstes Mal: Anleitung, Pflichtfeld und fremdes Gewicht', async ({ page }) 
   await uhr(page, '2027-01-11T18:00:00+01:00');
   await page.goto('./');
   await page.getByRole('button', { name: 'Starten' }).click();
-  await expect(page.getByRole('note', { name: 'Erstes Mal' })).toContainText('mit dem du 6 bis 8 schaffst und danach noch 2 bis 3 könntest');
+  await expect(page.getByRole('group', { name: 'Erstes Mal' })).toContainText('mit dem du 6 bis 8 schaffst und danach noch 2 bis 3 könntest');
   await expect(kg(page)).toHaveValue('');
   await rir(page, 1, '2').click();
   await expect(page.getByRole('alert')).toContainText('Trag zuerst dein Gewicht ein');
@@ -122,23 +130,26 @@ test('erstes Mal: Anleitung, Pflichtfeld und fremdes Gewicht', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Satz 1 ändern' })).toContainText('48 kg × 6');
 });
 
-// Jedes Handy hat eine andere Schrift. Mit einer breiten brechen die Texte öfter um.
-for (const schrift of ['normal', 'Verdana, "DejaVu Sans"']) {
+for (const schrift of SCHRIFTEN) {
   test(`allererstes Training: RIR-Knöpfe liegen auch bei Klimmzügen mit Bändern und Timer frei (${schrift})`, async ({ page }) => {
     await uhr(page, '2027-01-11T18:00:00+01:00');
     // Bänder sind da, aber noch kein einziges Training.
     await einspielen(page, backupText({ ...mitLetztemMal(), trainings: [] }));
     await page.goto('./#/heute');
-    if (schrift !== 'normal') await page.evaluate((name) => { document.body.style.fontFamily = name; }, schrift);
+    await schriftSetzen(page, schrift);
     await page.getByRole('button', { name: 'Starten' }).click();
+    await expect(page.getByText('Das heißt RIR und speichert den Satz.')).toBeHidden();
+    await page.getByText('Mehr', { exact: true }).click();
     await expect(page.getByText('Das heißt RIR und speichert den Satz.')).toBeVisible();
     await kg(page).fill('16');
     await rir(page, 1, '2').click();
     await expect.poll(() => rirFrei(page)).toBe(true);
     await kurzWarten(page);
     await rir(page, 2, '2').click();
+    await kurzWarten(page);
+    await naechsteUebung(page);
     const klimmzug = karte(page, 'Klimmzüge mit Band, Obergriff breit');
-    await expect(klimmzug.getByRole('note')).toContainText('Im Zweifel das dickere.');
+    await expect(klimmzug.getByRole('group', { name: 'Erstes Mal' })).toContainText('Im Zweifel das dickere.');
     await expect(page.getByRole('timer')).toBeVisible();
     await expect.poll(() => rirFrei(page)).toBe(true);
     await kurzWarten(page);
@@ -163,6 +174,7 @@ test('ganzes Training offline: eintragen, neu laden, beenden, vergleichen', asyn
     await rir(page, nr, '1').click();
     await expect(page.getByText(`Satz ${nr} gespeichert.`)).toBeVisible();
     await kurzWarten(page);
+    if (nr === 2) await naechsteUebung(page);
   }
   await page.reload();
   await expect(karte(page, 'Seitheben KH').getByRole('group', { name: 'Satz 1' })).toBeVisible();
@@ -170,6 +182,7 @@ test('ganzes Training offline: eintragen, neu laden, beenden, vergleichen', asyn
     await rir(page, nr, '1').click();
     await expect(page.getByText(`Satz ${nr} gespeichert.`)).toBeVisible();
     await kurzWarten(page);
+    if (nr === 2) await naechsteUebung(page);
   }
   await expect(page.getByText('9 von 9 Sätzen')).toBeVisible();
   // Nach dem letzten Satz braucht es keine Pause mehr.
@@ -268,7 +281,6 @@ test('über Mitternacht bleibt das Datum vom Start, ein vergessenes Training sch
   await expect.poll(() => rirFrei(page)).toBe(true);
   await expect(page.getByText('Montag, 11. Januar')).toBeVisible();
   await rir(page, 2, '1').click();
-  // Nach dem letzten Satz klappt die Übung zu.
   await expect(karte(page, 'Schrägbankdrücken KH')).toContainText('✓ 2 Sätze');
   const training = await laufendes(page);
   expect(training?.datum).toBe('2027-01-11');
@@ -279,6 +291,86 @@ test('über Mitternacht bleibt das Datum vom Start, ein vergessenes Training sch
   await expect(page.getByText('Dein Training vom 11.01. ist beendet.')).toBeVisible();
   const { trainings } = await datenbankLesen(page);
   expect(trainings.find(({ id }) => id !== 't-montag')).toMatchObject({ datum: '2027-01-11', status: 'fertig' });
+});
+
+for (const schrift of SCHRIFTEN) {
+  test(`nach dem letzten Satz: Übung bleibt offen, Zusatzsatz oder weiter (${schrift})`, async ({ page }) => {
+    await montagMitVerlauf(page);
+    await schriftSetzen(page, schrift);
+    const bank = karte(page, 'Schrägbankdrücken KH');
+    for (const nr of [1, 2]) {
+      await rir(page, nr, '1').click();
+      await expect(bank.getByRole('button', { name: `Satz ${nr} ändern` })).toBeVisible();
+      await kurzWarten(page);
+    }
+    const weiter = page.getByRole('button', { name: 'Nächste Übung' });
+    for (const knopf of [weiter, page.getByRole('button', { name: '+ Satz' })]) {
+      // „trial“ tippt nicht, prüft aber, ob etwas den Knopf verdeckt.
+      await expect(knopf).toBeInViewport({ ratio: 1 });
+      await knopf.click({ trial: true });
+    }
+    // Auch nach einem Neustart bleibt sie offen.
+    await page.reload();
+    await expect(weiter).toBeVisible();
+    await page.getByRole('button', { name: '+ Satz' }).click();
+    await expect(kg(page)).toHaveValue('21');
+    await rir(page, 3, '0').click();
+    await expect(bank.getByRole('button', { name: 'Satz 3 ändern' })).toBeVisible();
+    await kurzWarten(page);
+    await weiter.click();
+    await expect(karte(page, 'Klimmzüge mit Band, Obergriff breit').getByRole('group', { name: 'Satz 1' })).toBeVisible();
+    await expect(bank).toContainText('✓ 3 Sätze');
+  });
+}
+
+test('leeres Gewicht: + beginnt beim leichtesten einstellbaren', async ({ page }) => {
+  await montagMitVerlauf(page);
+  await kg(page).fill('');
+  await page.getByRole('button', { name: 'kg je Hand mehr' }).click();
+  const erstes = await kg(page).inputValue();
+  await expect(page.getByRole('button', { name: 'kg je Hand weniger' })).toBeDisabled();
+  await page.getByRole('button', { name: 'kg je Hand mehr' }).click();
+  await expect(kg(page)).not.toHaveValue(erstes);
+});
+
+test('älteres Training: ansehen und korrigieren, aber nicht weitermachen', async ({ page }, info) => {
+  await uhr(page, '2027-01-06T18:00:00+01:00');
+  await einspielen(page, backupText(mitLetztemMal()));
+  await page.goto('./#/training');
+  const zuletzt = karte(page, 'Zuletzt');
+  await expect(zuletzt).toContainText('Upper A · 04.01.');
+  await zuletzt.getByRole('button', { name: 'Öffnen' }).click();
+  await expect(page.getByText('Montag, 4. Januar')).toBeVisible();
+  await expect(page.getByRole('button', { name: /weitermachen/i })).toHaveCount(0);
+  await page.screenshot({ path: `test-results/bilder/${info.project.name}-hell-korrigieren.png` });
+  const bank = page.getByRole('list', { name: 'Sätze Schrägbankdrücken KH' });
+  await bank.getByRole('button', { name: 'Satz 2 ändern' }).click();
+  const feld = bank.getByRole('group', { name: 'Satz 2 ändern' });
+  await feld.getByRole('button', { name: 'Wdh mehr' }).click();
+  await feld.getByRole('button', { name: 'Speichern' }).click();
+  await expect(feld).toHaveCount(0);
+  await bank.getByRole('button', { name: 'Satz 1 ändern' }).click();
+  await bank.getByRole('button', { name: 'Löschen' }).click();
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(bank.getByRole('listitem')).toHaveCount(2);
+  const { trainings } = await datenbankLesen(page);
+  expect(trainings).toHaveLength(1);
+  expect(trainings[0]).toMatchObject({ id: 't-montag', datum: '2027-01-04', status: 'fertig', ende: '2027-01-04T18:00:00.000Z' });
+  expect(trainings[0]!.uebungen[0]!.saetze.map(({ wdh: anzahl }) => anzahl)).toEqual([7, 7]);
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(zuletzt).toBeVisible();
+});
+
+test('Training von heute: später wieder öffnen und weitermachen', async ({ page }) => {
+  await uhr(page, '2027-01-04T20:00:00+01:00');
+  await einspielen(page, backupText(mitLetztemMal()));
+  await page.goto('./#/training');
+  await karte(page, 'Zuletzt').getByRole('button', { name: 'Öffnen' }).click();
+  await page.getByRole('button', { name: 'Weitermachen' }).click();
+  await expect(page.getByRole('button', { name: 'Fertig' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Fertig' })).toBeVisible();
+  expect((await laufendes(page))?.id).toBe('t-montag');
 });
 
 test('Training ohne Satz hinterlässt nichts', async ({ page }) => {
@@ -313,7 +405,7 @@ test('Band wählen, tauschen, überspringen, Notiz, Satz löschen', async ({ pag
   await bank.getByRole('button', { name: 'Heute tauschen' }).click();
   await expect(bank.getByRole('list', { name: 'Tauschen gegen' }).getByRole('button').first()).toContainText('Brust');
   await bank.getByRole('button', { name: /Flachbankdrücken/ }).click();
-  await expect(karte(page, 'Flachbankdrücken KH').getByRole('note')).toBeVisible();
+  await expect(karte(page, 'Flachbankdrücken KH').getByRole('group', { name: 'Erstes Mal' })).toBeVisible();
   await expect(bank).toHaveCount(0);
 
   const seit = karte(page, 'Seitheben KH');
@@ -369,33 +461,36 @@ test('Bildschirm: nach App-Wechsel und Rückkehr wird das Wachhalten neu angefor
   await expect.poll(async () => (await zustand()).aktiv).toBe(0);
 });
 
-test('Manifest ist dunkel wie die Leiste', async ({ request }) => {
+test('Manifest ist hell wie die Leiste', async ({ request }) => {
   const manifest = (await (await request.get('./manifest.webmanifest')).json()) as Record<string, string>;
-  expect(manifest).toMatchObject({ background_color: '#161a1f', theme_color: '#161a1f' });
+  expect(manifest).toMatchObject({ background_color: '#ffffff', theme_color: '#ffffff' });
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`laufendes Training passt ins Bild (${colorScheme})`, async ({ page }, info) => {
+for (const design of ['hell', 'dunkel'] as const) {
+  test(`laufendes Training passt ins Bild (${design})`, async ({ page }, info) => {
     const bild = async (name: string, ganz = false) => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
       const normal = page.viewportSize()!;
       if (ganz) await page.setViewportSize({ width: normal.width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
-      await page.screenshot({ path: `test-results/bilder/${info.project.name}-${colorScheme}-lauf-${name}.png`, animations: 'disabled' });
+      await page.screenshot({ path: `test-results/bilder/${info.project.name}-${design}-lauf-${name}.png`, animations: 'disabled' });
       await page.setViewportSize(normal);
     };
-    await page.emulateMedia({ colorScheme });
-    await montagMitVerlauf(page);
+    await montagMitVerlauf(page, design);
     await page.getByRole('button', { name: 'OK' }).click();
     await rir(page, 1, '1').click();
     await expect(rir(page, 2, '1')).toBeVisible();
     await kurzWarten(page);
     await bild('gespeichert');
     await page.getByRole('button', { name: 'Rückgängig' }).waitFor({ state: 'detached', timeout: 10_000 });
-    await bild('ganz', true);
     await page.clock.fastForward(160_000);
     await expect(page.getByText('Pause vorbei')).toBeVisible();
+    await expect.poll(() => rirFrei(page)).toBe(true);
     await bild('pause-vorbei');
     await rir(page, 2, '1').click();
+    await expect(page.getByRole('button', { name: 'Nächste Übung' })).toBeInViewport({ ratio: 1 });
+    await kurzWarten(page);
+    await bild('alle-saetze');
+    await naechsteUebung(page);
     await expect(karte(page, 'Klimmzüge mit Band, Obergriff breit').getByRole('group', { name: 'Satz 1' })).toBeVisible();
     await kurzWarten(page);
     await expect.poll(() => rirFrei(page)).toBe(true);
@@ -407,7 +502,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('./#/training');
     await page.reload();
     await page.getByRole('button', { name: 'Lower starten' }).click();
-    await expect(page.getByRole('note')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Erstes Mal' })).toBeVisible();
     await bild('erstes-mal');
     await page.goto('./#/heute');
     await expect(page.getByRole('link', { name: 'Fortsetzen' })).toBeVisible();

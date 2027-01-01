@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  fehlendesFeld, fortschritt, gewichtSchritt, istVerwaist, naechsteUebung, nochWasOffen, saetzeText, startHinweis, vergleich, vorgabe,
+  fehlendesFeld, fortschritt, gewichtSchritt, istVerwaist, letztesBeendete, naechsteUebung, nochWasOffen, saetzeText, startHinweis,
+  uebungDanach, vergleich, vorgabe,
 } from './ablauf.ts';
 import type { Satz, Training, TrainingsUebung, Uebung, Vorschlag, Ziel } from './typen.ts';
 
@@ -76,6 +77,16 @@ describe('Gewicht mit −/+', () => {
     expect(gewichtSchritt(bestand, '2KH', 16, 1)).toBeUndefined();
     expect(gewichtSchritt(bestand, '2KH', 2, -1)).toBeUndefined();
   });
+  it('leeres Feld: + beginnt beim leichtesten, auch wenn es ein letztes Mal gab', () => {
+    expect(gewichtSchritt(bestand, '2KH', undefined, 1)).toBe(2);
+    expect(gewichtSchritt(bestand, '2KH', undefined, 1, 12)).toBe(2);
+    expect(gewichtSchritt(bestand, '2KH', undefined, -1)).toBeUndefined();
+    expect(gewichtSchritt(bestand, 'KG', undefined, 1)).toBe(2);
+  });
+  it('leeres Feld ohne Bestand: weiter vom letzten Mal aus', () => {
+    expect(gewichtSchritt({ scheiben: [] }, '2KH', undefined, 1, 20)).toBe(20.5);
+    expect(gewichtSchritt({ scheiben: [] }, '2KH', undefined, 1)).toBe(0.5);
+  });
   it('ohne Bestand in 0,5er-Schritten', () => {
     expect(gewichtSchritt({ scheiben: [] }, '2KH', 20, 1)).toBe(20.5);
     expect(gewichtSchritt({ scheiben: [] }, '2KH', 0.5, -1)).toBeUndefined();
@@ -98,6 +109,20 @@ describe('wo es weitergeht', () => {
     expect(naechsteUebung(training([leer('a'), fertig('b'), leer('c')]))).toBe('c');
     expect(naechsteUebung(training([leer('a'), fertig('b')]))).toBe('a');
     expect(naechsteUebung(training([fertig('a'), eintrag({ uebungId: 'b', uebersprungen: true })]))).toBeUndefined();
+  });
+  it('„Nächste Übung“ führt zur nächsten offenen hinter dieser, auch wenn früher etwas offen blieb', () => {
+    const t = training([leer('a'), fertig('b'), fertig('c'), halb('d')]);
+    expect(uebungDanach(t, 'b')).toBe('d');
+    expect(uebungDanach(t, 'd')).toBe('a');
+    expect(uebungDanach(training([fertig('a'), fertig('b')]), 'b')).toBeUndefined();
+    expect(uebungDanach(training([fertig('a'), halb('b')]), 'b')).toBeUndefined();
+  });
+  it('findet das zuletzt beendete Training', () => {
+    const alt = training([], { id: 'alt', status: 'fertig', datum: '2027-01-02' });
+    const neu = training([], { id: 'neu', status: 'fertig', datum: '2027-01-04', beginn: '2027-01-04T19:00:00.000Z' });
+    const morgens = training([], { id: 'morgens', status: 'fertig', datum: '2027-01-04', beginn: '2027-01-04T07:00:00.000Z' });
+    expect(letztesBeendete([neu, alt, morgens, training([], { id: 'l', datum: '2027-01-05' })])?.id).toBe('neu');
+    expect(letztesBeendete([training([])])).toBeUndefined();
   });
   it('Pause nur, wenn danach noch etwas kommt', () => {
     expect(nochWasOffen(training([halb('a'), leer('b')]), 'a')).toBe(true);

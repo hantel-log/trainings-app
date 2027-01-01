@@ -72,9 +72,38 @@ test('verbietet Verbindungen nach außen', async ({ page }) => {
   fehlerJeSeite.get(page)?.splice(0);
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`passt ins Bild (${colorScheme})`, async ({ page }, info) => {
-    await page.emulateMedia({ colorScheme });
+test('Aussehen: Standard ist hell, die Wahl bleibt nach dem Neustart und folgt auf Wunsch dem Handy', async ({ page }) => {
+  const grund = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const oben = () => page.locator('meta[name=theme-color]').getAttribute('content');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./#/einstellungen');
+  const knopf = (name: string) => page.getByRole('button', { name, exact: true });
+  await expect(knopf('Hell')).toHaveAttribute('aria-pressed', 'true');
+  const hell = await grund();
+  await knopf('Dunkel').click();
+  await expect.poll(grund).not.toBe(hell);
+  const dunkel = await grund();
+  await expect.poll(oben).toBe(dunkel);
+  // Schon vor dem ersten Bild die richtige Farbe, nicht erst nach dem Laden der Daten.
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => Object.assign(window, { anfang: document.documentElement.dataset.design }));
+  });
+  await page.reload();
+  expect(await page.evaluate(() => (window as unknown as { anfang: string }).anfang)).toBe('dunkel');
+  await expect(knopf('Dunkel')).toHaveAttribute('aria-pressed', 'true');
+  await knopf('Wie Handy').click();
+  await expect(page.locator('html')).toHaveAttribute('data-design', 'system');
+  expect(await grund()).toBe(dunkel);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(grund).toBe(hell);
+  await expect.poll(oben).toBe(hell);
+});
+
+for (const design of ['hell', 'dunkel'] as const) {
+  test(`passt ins Bild (${design})`, async ({ page }, info) => {
+    await page.goto('./#/einstellungen');
+    await page.getByRole('button', { name: design === 'hell' ? 'Hell' : 'Dunkel' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-design', design);
     for (const [seite, titel] of SEITEN) {
       await page.goto(`./#/${seite}`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(titel);
@@ -82,7 +111,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
       expect(zuBreit).toBe(false);
-      await page.screenshot({ path: `test-results/bilder/${info.project.name}-${colorScheme}-${seite}.png` });
+      await page.screenshot({ path: `test-results/bilder/${info.project.name}-${design}-${seite}.png` });
     }
   });
 }

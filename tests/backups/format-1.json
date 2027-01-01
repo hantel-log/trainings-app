@@ -1,0 +1,1402 @@
+{
+ "format": "trainings-app-backup",
+ "formatVersion": 1,
+ "appVersion": "0.1.0",
+ "erstellt": "2027-02-01T10:00:00.000Z",
+ "daten": {
+  "uebungen": [
+   {
+    "einseitig": true,
+    "archiviert": false,
+    "id": "bulg",
+    "name": "Bulgarische Kniebeuge",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Beine vorn",
+    "tipp": "Zu instabil: Ausfallschritt am Platz"
+   },
+   {
+    "einseitig": true,
+    "archiviert": false,
+    "id": "calf",
+    "name": "Wadenheben einbeinig",
+    "lasttyp": "1KH",
+    "muskelgruppe": "Waden",
+    "tipp": "Auf einer Stufe"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "closepress",
+    "name": "Enges KH-Drücken, Hammergriff",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Trizeps",
+    "tipp": "Ellbogen nur bis 90°"
+   },
+   {
+    "einseitig": false,
+    "archiviert": true,
+    "id": "crunch",
+    "name": "Crunch, Schrägbank",
+    "lasttyp": "KG",
+    "muskelgruppe": "Bauch",
+    "tipp": "Füße im Halter",
+    "notiz": "Zeile 1\nÄ „ß“ <b>"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "curl",
+    "name": "Incline Curls KH",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Bizeps",
+    "tipp": "Bank 60°"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "flat",
+    "name": "Flachbankdrücken KH",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Brust"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "fly",
+    "name": "KH-Fliegende",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Brust",
+    "tipp": "Ellbogen leicht gebeugt"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "goblet",
+    "name": "Goblet Squat",
+    "lasttyp": "1KH",
+    "muskelgruppe": "Beine vorn",
+    "tipp": "3 Sek. runter"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "hip",
+    "name": "Hip Thrust",
+    "lasttyp": "1KH",
+    "muskelgruppe": "Gesäß",
+    "tipp": "Schultern auf der Bank"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "incline",
+    "name": "Schrägbankdrücken KH",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Brust",
+    "tipp": "Bank 30°"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "lateral",
+    "name": "Seitheben KH",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Schultern"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "legraise",
+    "name": "Beinheben hängend",
+    "lasttyp": "KG",
+    "muskelgruppe": "Bauch",
+    "tipp": "Zu schwer: Knie anziehen"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "ohp",
+    "name": "Schulterdrücken KH",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Schultern",
+    "tipp": "Bank 60°, bis Ohrhöhe"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "pullA",
+    "name": "Klimmzüge mit Band, Obergriff breit",
+    "lasttyp": "BAND",
+    "bandRolle": "hilfe",
+    "muskelgruppe": "Rücken",
+    "tipp": "Knie oder Fuß ins Band"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "pullB",
+    "name": "Klimmzüge mit Band, Untergriff",
+    "lasttyp": "BAND",
+    "bandRolle": "hilfe",
+    "muskelgruppe": "Rücken",
+    "tipp": "Schulterbreit"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "pushdown",
+    "name": "Pushdown mit Band",
+    "lasttyp": "BAND",
+    "bandRolle": "widerstand",
+    "muskelgruppe": "Trizeps",
+    "tipp": "Ellbogen höchstens bis 90°"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "pushup",
+    "name": "Liegestütze mit Griffen",
+    "lasttyp": "KG",
+    "muskelgruppe": "Brust",
+    "tipp": "Ellbogen bis 90°, Füße erhöht"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "rdl",
+    "name": "Rumänisches Kreuzheben",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Beine hinten"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "rev",
+    "name": "Reverse Fly KH",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Schultern",
+    "tipp": "Brust auf der Schrägbank"
+   },
+   {
+    "einseitig": true,
+    "archiviert": false,
+    "id": "row1",
+    "name": "Einarmiges KH-Rudern",
+    "lasttyp": "1KH",
+    "muskelgruppe": "Rücken",
+    "tipp": "Hand und Knie auf der Bank"
+   },
+   {
+    "einseitig": false,
+    "archiviert": false,
+    "id": "row2",
+    "name": "Rudern vorgebeugt, 2 KH",
+    "lasttyp": "2KH",
+    "muskelgruppe": "Rücken",
+    "tipp": "Brust auf der Schrägbank, 45°"
+   }
+  ],
+  "planTage": [
+   {
+    "id": "ergometer",
+    "name": "Ergometer",
+    "art": "ergometer",
+    "wochentage": [
+     3,
+     5
+    ],
+    "uebungen": []
+   },
+   {
+    "id": "lower",
+    "name": "Lower",
+    "art": "kraft",
+    "wochentage": [
+     2
+    ],
+    "uebungen": [
+     {
+      "uebungId": "goblet",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "rdl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "bulg",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "hip",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "calf",
+      "ziel": {
+       "saetze": 2,
+       "lo": 12,
+       "hi": 15,
+       "pauseSek": 150
+      }
+     }
+    ]
+   },
+   {
+    "id": "pause",
+    "name": "Pause",
+    "art": "pause",
+    "wochentage": [
+     7
+    ],
+    "uebungen": []
+   },
+   {
+    "id": "schulter-arme-core",
+    "name": "Schulter, Arme, Core",
+    "art": "kraft",
+    "wochentage": [
+     6
+    ],
+    "uebungen": [
+     {
+      "uebungId": "ohp",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "lateral",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "curl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "closepress",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "pushdown",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "legraise",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 12,
+       "pauseSek": 150
+      }
+     }
+    ]
+   },
+   {
+    "id": "upper-a",
+    "name": "Upper A",
+    "art": "kraft",
+    "wochentage": [
+     1
+    ],
+    "uebungen": [
+     {
+      "uebungId": "incline",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "pullA",
+      "ziel": {
+       "saetze": 2,
+       "lo": 4,
+       "hi": 8,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "row1",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "lateral",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "pushup",
+      "ziel": {
+       "saetze": 1,
+       "pauseSek": 150
+      }
+     }
+    ]
+   },
+   {
+    "id": "upper-b",
+    "name": "Upper B",
+    "art": "kraft",
+    "wochentage": [
+     4
+    ],
+    "uebungen": [
+     {
+      "uebungId": "flat",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "pullB",
+      "ziel": {
+       "saetze": 2,
+       "lo": 4,
+       "hi": 8,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "row2",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "fly",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      }
+     },
+     {
+      "uebungId": "rev",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      }
+     }
+    ]
+   }
+  ],
+  "trainings": [
+   {
+    "id": "t-curl-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "curl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R0",
+       "wdh": [
+        8,
+        8
+       ],
+       "anweisung": "Gewicht selbst wählen",
+       "begruendung": "Nimm ein Gewicht, mit dem du den Bereich mit RIR 2 bis 3 schaffst."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 9,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "kg": 12
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "kg": 12
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-flat-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "flat",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R0",
+       "wdh": [
+        6,
+        6
+       ],
+       "anweisung": "Gewicht selbst wählen",
+       "begruendung": "Nimm ein Gewicht, mit dem du den Bereich mit RIR 2 bis 3 schaffst."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-flat-2027-01-16",
+    "datum": "2027-01-16",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-16T17:00:00.000Z",
+    "ende": "2027-01-16T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "flat",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R1",
+       "kg": 18,
+       "anweisung": "18 kg",
+       "wdh": [
+        6,
+        6
+       ],
+       "begruendung": "Dein letztes Mal ist 15 Tage her. Starte mit 18 kg, das sind 14 % weniger als 21 kg."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-16T17:00:00.000Z",
+        "rir": 1,
+        "kg": 18
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-16T17:00:00.000Z",
+        "rir": 1,
+        "kg": 18
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-incline-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "incline",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R0",
+       "wdh": [
+        6,
+        6
+       ],
+       "anweisung": "Gewicht selbst wählen",
+       "begruendung": "Nimm ein Gewicht, mit dem du den Bereich mit RIR 2 bis 3 schaffst."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-incline-2027-01-31",
+    "datum": "2027-01-31",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-31T17:00:00.000Z",
+    "ende": "2027-01-31T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "incline",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R1",
+       "kg": 16.5,
+       "anweisung": "16,5 kg",
+       "wdh": [
+        6,
+        6
+       ],
+       "begruendung": "Dein letztes Mal ist 30 Tage her. Starte mit 16,5 kg, das sind 21 % weniger als 21 kg."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 10,
+        "zeit": "2027-01-31T17:00:00.000Z",
+        "rir": 1,
+        "kg": 16.5
+       },
+       {
+        "nr": 2,
+        "wdh": 10,
+        "zeit": "2027-01-31T17:00:00.000Z",
+        "rir": 1,
+        "kg": 16.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-laufend",
+    "datum": "2027-03-20",
+    "planTagId": "upper-a",
+    "status": "laufend",
+    "beginn": "2027-03-20T17:00:00.000Z",
+    "pauseEnde": "2027-03-20T17:12:30.000Z",
+    "uebungen": [
+     {
+      "uebungId": "incline",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "kg": 21,
+        "wdh": 7,
+        "rir": 4,
+        "zeit": "2027-03-20T17:10:00.000Z"
+       }
+      ]
+     },
+     {
+      "uebungId": "lateral",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      },
+      "saetze": [],
+      "uebersprungen": true
+     }
+    ]
+   },
+   {
+    "id": "t-legraise-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "legraise",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 12,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "K0",
+       "wdh": [
+        8,
+        8
+       ],
+       "anweisung": "ohne Zusatzgewicht",
+       "begruendung": "Bleib im Bereich und lass RIR 2 bis 3 übrig."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 12,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1
+       },
+       {
+        "nr": 2,
+        "wdh": 10,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-legraise-2027-01-16",
+    "datum": "2027-01-16",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-16T17:00:00.000Z",
+    "ende": "2027-01-16T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "legraise",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 12,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "K1",
+       "anweisung": "ohne Zusatzgewicht",
+       "wdh": [
+        10,
+        8
+       ],
+       "begruendung": "Dein letztes Mal ist 15 Tage her. Starte mit weniger Wdh."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 10,
+        "zeit": "2027-01-16T17:00:00.000Z",
+        "rir": 1
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-16T17:00:00.000Z",
+        "rir": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-ohp-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "ohp",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R0",
+       "wdh": [
+        6,
+        6
+       ],
+       "anweisung": "Gewicht selbst wählen",
+       "begruendung": "Nimm ein Gewicht, mit dem du den Bereich mit RIR 2 bis 3 schaffst."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-ohp-2027-01-16",
+    "datum": "2027-01-16",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-16T17:00:00.000Z",
+    "ende": "2027-01-16T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "ohp",
+      "ziel": {
+       "saetze": 2,
+       "lo": 6,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R1",
+       "kg": 18,
+       "anweisung": "18 kg",
+       "wdh": [
+        6,
+        6
+       ],
+       "begruendung": "Dein letztes Mal ist 15 Tage her. Starte mit 18 kg, das sind 14 % weniger als 21 kg."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-16T17:00:00.000Z",
+        "rir": 1,
+        "kg": 18
+       },
+       {
+        "nr": 2,
+        "wdh": 7,
+        "zeit": "2027-01-16T17:00:00.000Z",
+        "rir": 1,
+        "kg": 18
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-pullA-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "pullA",
+      "ziel": {
+       "saetze": 2,
+       "lo": 4,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "B0",
+       "wdh": [
+        4,
+        4
+       ],
+       "anweisung": "Band selbst wählen",
+       "begruendung": "Nimm ein Band, mit dem du den Bereich mit RIR 2 bis 3 schaffst. Im Zweifel das dickere."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 2,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 0,
+        "bandId": "ohne"
+       },
+       {
+        "nr": 2,
+        "wdh": 2,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 0,
+        "bandId": "ohne"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-pullA-2027-01-04",
+    "datum": "2027-01-04",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-04T17:00:00.000Z",
+    "ende": "2027-01-04T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "pullA",
+      "ziel": {
+       "saetze": 2,
+       "lo": 4,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "B6",
+       "bandId": "ohne",
+       "anweisung": "ohne Band",
+       "wdh": [
+        2,
+        2
+       ],
+       "begruendung": "Letztes Mal 2 und 2 Wdh (ohne Band). Weiter geht es bei 8 Wdh mit 1 in Reserve in beiden Sätzen."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 2,
+        "zeit": "2027-01-04T17:00:00.000Z",
+        "rir": 0,
+        "bandId": "ohne"
+       },
+       {
+        "nr": 2,
+        "wdh": 2,
+        "zeit": "2027-01-04T17:00:00.000Z",
+        "rir": 0,
+        "bandId": "ohne"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-pullB-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "pullB",
+      "ziel": {
+       "saetze": 2,
+       "lo": 4,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "B0",
+       "wdh": [
+        4,
+        4
+       ],
+       "anweisung": "Band selbst wählen",
+       "begruendung": "Nimm ein Band, mit dem du den Bereich mit RIR 2 bis 3 schaffst. Im Zweifel das dickere."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "bandId": "b-1"
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "bandId": "b-1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-pullB-2027-01-04",
+    "datum": "2027-01-04",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-04T17:00:00.000Z",
+    "ende": "2027-01-04T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "pullB",
+      "ziel": {
+       "saetze": 2,
+       "lo": 4,
+       "hi": 8,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "B4",
+       "bandId": "ohne",
+       "anweisung": "ohne Band",
+       "wdh": [
+        4,
+        4
+       ],
+       "begruendung": "Am 01.01. hast du 8 und 8 Wdh geschafft (Band Rot), Ziel war 8. Weiter geht es so: ohne Band."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-04T17:00:00.000Z",
+        "rir": 1,
+        "bandId": "ohne"
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-04T17:00:00.000Z",
+        "rir": 1,
+        "bandId": "ohne"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-pushdown-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "pushdown",
+      "ziel": {
+       "saetze": 2,
+       "lo": 10,
+       "hi": 12,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "B0",
+       "wdh": [
+        10,
+        10
+       ],
+       "anweisung": "Band selbst wählen",
+       "begruendung": "Nimm ein Band, mit dem du den Bereich mit RIR 2 bis 3 schaffst. Im Zweifel das dünnere."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 12,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "bandId": "b-2"
+       },
+       {
+        "nr": 2,
+        "wdh": 12,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "bandId": "b-1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-rdl-2027-01-01",
+    "datum": "2027-01-01",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-01T17:00:00.000Z",
+    "ende": "2027-01-01T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "rdl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R0",
+       "wdh": [
+        8,
+        8
+       ],
+       "anweisung": "Gewicht selbst wählen",
+       "begruendung": "Nimm ein Gewicht, mit dem du den Bereich mit RIR 2 bis 3 schaffst."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 9,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       },
+       {
+        "nr": 2,
+        "wdh": 9,
+        "zeit": "2027-01-01T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-rdl-2027-01-04",
+    "datum": "2027-01-04",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-04T17:00:00.000Z",
+    "ende": "2027-01-04T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "rdl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R7",
+       "kg": 21,
+       "anweisung": "21 kg",
+       "wdh": [
+        10,
+        10
+       ],
+       "begruendung": "Letztes Mal 9 und 9 mit 21 kg. Der nächste Sprung ist 7 %, darum steigern wir erst bei 11 Wdh in beiden Sätzen."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 9,
+        "zeit": "2027-01-04T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       },
+       {
+        "nr": 2,
+        "wdh": 9,
+        "zeit": "2027-01-04T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-rdl-2027-01-07",
+    "datum": "2027-01-07",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-07T17:00:00.000Z",
+    "ende": "2027-01-07T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "rdl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R7",
+       "kg": 21,
+       "anweisung": "21 kg",
+       "wdh": [
+        10,
+        10
+       ],
+       "begruendung": "Letztes Mal 9 und 9 mit 21 kg. Der nächste Sprung ist 7 %, darum steigern wir erst bei 11 Wdh in beiden Sätzen."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 9,
+        "zeit": "2027-01-07T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       },
+       {
+        "nr": 2,
+        "wdh": 9,
+        "zeit": "2027-01-07T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-rdl-2027-01-10",
+    "datum": "2027-01-10",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-10T17:00:00.000Z",
+    "ende": "2027-01-10T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "rdl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R7",
+       "kg": 21,
+       "anweisung": "21 kg",
+       "wdh": [
+        10,
+        10
+       ],
+       "begruendung": "Letztes Mal 9 und 9 mit 21 kg. Der nächste Sprung ist 7 %, darum steigern wir erst bei 11 Wdh in beiden Sätzen."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 9,
+        "zeit": "2027-01-10T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       },
+       {
+        "nr": 2,
+        "wdh": 9,
+        "zeit": "2027-01-10T17:00:00.000Z",
+        "rir": 1,
+        "kg": 21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "t-rdl-2027-01-13",
+    "datum": "2027-01-13",
+    "planTagId": "upper-a",
+    "status": "fertig",
+    "beginn": "2027-01-13T17:00:00.000Z",
+    "ende": "2027-01-13T18:00:00.000Z",
+    "uebungen": [
+     {
+      "uebungId": "rdl",
+      "ziel": {
+       "saetze": 2,
+       "lo": 8,
+       "hi": 10,
+       "pauseSek": 150
+      },
+      "vorschlag": {
+       "regel": "R6",
+       "kg": 18,
+       "anweisung": "18 kg",
+       "wdh": [
+        8,
+        8
+       ],
+       "begruendung": "4 Trainings mit 21 kg ohne Fortschritt. Einmal leichter mit 18 kg, danach zurück auf 21 kg."
+      },
+      "saetze": [
+       {
+        "nr": 1,
+        "wdh": 8,
+        "zeit": "2027-01-13T17:00:00.000Z",
+        "rir": 3,
+        "kg": 18
+       },
+       {
+        "nr": 2,
+        "wdh": 8,
+        "zeit": "2027-01-13T17:00:00.000Z",
+        "rir": 3,
+        "kg": 18
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "ergometer": [
+   {
+    "id": "e-1",
+    "datum": "2027-01-06",
+    "minuten": 31,
+    "puls": 99
+   },
+   {
+    "id": "e-2",
+    "datum": "2027-01-08",
+    "minuten": 32
+   }
+  ],
+  "gewichte": [
+   {
+    "datum": "2027-01-01",
+    "kg": 55.5
+   },
+   {
+    "datum": "2027-01-02",
+    "kg": 55.25
+   }
+  ],
+  "baender": [
+   {
+    "id": "b-1",
+    "name": "Rot",
+    "staerke": 1,
+    "archiviert": false
+   },
+   {
+    "id": "b-2",
+    "name": "Blau",
+    "staerke": 2,
+    "archiviert": false
+   },
+   {
+    "id": "b-3",
+    "name": "Grün",
+    "staerke": 3,
+    "archiviert": false
+   },
+   {
+    "id": "b-4",
+    "name": "Alt",
+    "staerke": 4,
+    "archiviert": true
+   }
+  ],
+  "einstellungen": [
+   {
+    "id": "app",
+    "scheiben": [
+     {
+      "kg": 0.75,
+      "anzahl": 4
+     },
+     {
+      "kg": 1.5,
+      "anzahl": 8
+     },
+     {
+      "kg": 3,
+      "anzahl": 12
+     }
+    ],
+    "pauseSek": 150,
+    "ton": true,
+    "vibration": true,
+    "design": "system",
+    "stangeKg": 3,
+    "letztesBackup": "2027-01-02T10:00:00.000Z"
+   }
+  ]
+ }
+}

@@ -5,7 +5,8 @@ import { useHeute } from '../bausteine/nutze-heute.ts';
 import { trainingStarten } from '../daten/ablauf.ts';
 import { db } from '../daten/datenbank.ts';
 import { jetztIso } from '../daten/zeit.ts';
-import { wochentag, wochentagKurz } from '../regeln/datum.ts';
+import { letztesBeendete } from '../regeln/ablauf.ts';
+import { tagKurz, wochentag, wochentagKurz } from '../regeln/datum.ts';
 import type { Ziel } from '../regeln/typen.ts';
 import { LaufendesTraining } from './laufendes-training.tsx';
 import { Zusammenfassung } from './zusammenfassung.tsx';
@@ -21,7 +22,8 @@ export type TrainingsDaten = Awaited<ReturnType<typeof laden>>;
 
 const zielText = ({ saetze, lo, hi }: Ziel) => `${saetze} × ${lo === undefined || hi === undefined ? 'offen' : `${lo}–${hi}`}`;
 
-function Plan({ daten }: { daten: TrainingsDaten }) {
+function Plan({ daten, onAnsehen }: { daten: TrainingsDaten; onAnsehen: (id: string) => void }) {
+  const letztes = letztesBeendete(daten.trainings);
   const heute = useHeute();
   const tagNr = wochentag(heute);
   const namen = new Map(daten.uebungen.map((uebung) => [uebung.id, uebung]));
@@ -31,6 +33,15 @@ function Plan({ daten }: { daten: TrainingsDaten }) {
       <header class="kopf">
         <h1>Training</h1>
       </header>
+      {letztes && (
+        <section class="karte zuletzt" aria-label="Zuletzt">
+          <p>
+            Zuletzt: {daten.tage.find(({ id }) => id === letztes.planTagId)?.name ?? 'Training'}
+            <span class="leise"> · {tagKurz(letztes.datum)}</span>
+          </p>
+          <button type="button" class="textknopf" onClick={() => onAnsehen(letztes.id)}>Öffnen</button>
+        </section>
+      )}
       {tage.map(({ id, name, art, wochentage, uebungen }) => (
         <section key={id} class={`karte ${wochentage.includes(tagNr) ? 'heute' : ''}`}>
           <div class="plankopf">
@@ -64,21 +75,25 @@ function Plan({ daten }: { daten: TrainingsDaten }) {
 
 export function Training() {
   const daten = useDaten(laden);
-  const [beendetId, setBeendetId] = useState<string>();
+  const heute = useHeute();
+  const [angesehen, setAngesehen] = useState<{ id: string; frisch: boolean }>();
+  const ansehen = (neu: typeof angesehen) => {
+    setAngesehen(neu);
+    window.scrollTo(0, 0);
+  };
   if (!daten) return null;
   const laufend = daten.trainings.find(({ status }) => status === 'laufend');
   if (laufend) {
     return (
       <LaufendesTraining
         key={laufend.id} training={laufend} daten={daten}
-        onBeendet={(id) => {
-          setBeendetId(id);
-          window.scrollTo(0, 0);
-        }}
+        onBeendet={(id) => ansehen(id === undefined ? undefined : { id, frisch: true })}
       />
     );
   }
-  const beendet = daten.trainings.find(({ id }) => id === beendetId);
-  if (beendet) return <Zusammenfassung training={beendet} daten={daten} onSchliessen={() => setBeendetId(undefined)} />;
-  return <Plan daten={daten} />;
+  const beendet = daten.trainings.find(({ id }) => id === angesehen?.id);
+  if (beendet) {
+    return <Zusammenfassung training={beendet} daten={daten} frisch={angesehen?.frisch ?? false} heute={heute} onSchliessen={() => ansehen(undefined)} />;
+  }
+  return <Plan daten={daten} onAnsehen={(id) => ansehen({ id, frisch: false })} />;
 }

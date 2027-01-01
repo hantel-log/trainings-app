@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type { Band, PlanTag, Training, Uebung } from '../regeln/typen.ts';
 import { startPlan, startUebungen } from '../startdaten/startplan.ts';
 import { fensterLage, fensterLageSetzen, type FensterLage } from './fenster.ts';
-import { startEinstellungen, type Einstellungen, type Ergometer, type Gewicht, type Paket } from './modell.ts';
+import { designUebernehmen, startEinstellungen, type Einstellungen, type Ergometer, type Gewicht, type Paket } from './modell.ts';
 
 export type Datenbank = Dexie & {
   uebungen: Table<Uebung, string>;
@@ -16,7 +16,7 @@ export type Datenbank = Dexie & {
 };
 
 export const DATENBANK_NAME = 'trainings-app';
-export const DATENBANK_VERSION = 1;
+export const DATENBANK_VERSION = 2;
 
 export function datenbankAnlegen(
   name = DATENBANK_NAME,
@@ -35,6 +35,11 @@ export function datenbankAnlegen(
     baender: 'id',
     einstellungen: 'id',
     paket: 'id',
+  });
+
+  db.version(2).stores({}).upgrade(async (tx) => {
+    const tabelle = tx.table<Einstellungen>('einstellungen');
+    await tabelle.bulkPut((await tabelle.toArray()).map(designUebernehmen));
   });
 
   // Läuft nur, wenn die Datenbank neu entsteht, und im selben Zug. Der Startplan kommt also genau einmal.

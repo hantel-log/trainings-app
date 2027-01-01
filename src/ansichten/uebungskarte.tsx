@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { melden, speichern } from '../bausteine/meldungen.tsx';
 import type { useEntwurf } from '../bausteine/nutze-entwurf.ts';
 import { SatzEingabe } from '../bausteine/satz-eingabe.tsx';
@@ -9,7 +9,7 @@ import {
 } from '../daten/ablauf.ts';
 import { db } from '../daten/datenbank.ts';
 import {
-  fehlendesFeld, istErledigt, lastText, nochWasOffen, rirText, saetzeText, startHinweis, uhrText, vorgabe, wdhVorgabe, type Eingabe, type Feld,
+  darfSatzLoeschen, fehlendesFeld, istErledigt, lastText, nochWasOffen, rirText, saetzeText, startHinweis, uebungDanach, uhrText, vorgabe, wdhVorgabe, type Eingabe, type Feld,
 } from '../regeln/ablauf.ts';
 import { tagKurz } from '../regeln/datum.ts';
 import { HOECHSTE_PAUSE_SEK, PAUSEN_SCHRITT_SEK } from '../regeln/konstanten.ts';
@@ -29,7 +29,7 @@ export function doppeltippSchlucken(ereignis: Event): void {
   ereignis.stopPropagation();
 }
 
-/** Rückt die RIR-Knöpfe ins Bild, auch über den Pausentimer. Beim ersten Mal soll man zuerst die Anleitung lesen. */
+/** Rückt die Eingabe ins Bild, auch über den Pausentimer. */
 const insBild = (element: Element | null | undefined) => element?.scrollIntoView({ block: 'nearest' });
 
 export interface KartenDaten {
@@ -38,8 +38,7 @@ export interface KartenDaten {
   baender: Band[];
   bestand: Bestand;
   zielRir: readonly [number, number];
-  /** Noch nie ein Satz gespeichert: Dann wird RIR ausführlich erklärt. */
-  neuling: boolean;
+  onBeenden: () => void;
   entwurf: ReturnType<typeof useEntwurf>;
 }
 
@@ -57,20 +56,17 @@ const felderZeigen = (kennung: string, feld: Feld) => {
   ziel?.scrollIntoView({ block: 'center' });
 };
 
-function NeuerSatz({ training, eintrag, uebung, baender, bestand, zielRir, entwurf, letztes, neuling, nr }: Props & { nr: number }) {
+function NeuerSatz({ training, eintrag, uebung, baender, bestand, zielRir, entwurf, letztes, nr }: Props & { nr: number }) {
   const [fehlt, setFehlt] = useState<Feld>();
   const ungueltigRef = useRef(new Set<Feld>());
   const kennung = `neu-${uebung.id}-${nr}`;
   const eingabe = vorgabe(eintrag, nr, entwurf.entwurf(uebung.id));
   const feldRef = useRef<HTMLDivElement>(null);
 
-  const fehltetRef = useRef(false);
-
   useEffect(() => {
     // Auch nach einer Fehlermeldung, die hat den Inhalt verschoben.
-    if (fehlt === undefined && (!neuling || fehltetRef.current)) insBild(feldRef.current);
-    fehltetRef.current = fehlt !== undefined;
-  }, [neuling, fehlt]);
+    if (fehlt === undefined) insBild(feldRef.current);
+  }, [fehlt]);
 
   const sichern = async (rir: Rir) => {
     const jetzt = Date.now();
@@ -99,8 +95,8 @@ function NeuerSatz({ training, eintrag, uebung, baender, bestand, zielRir, entwu
     if (!ergebnis) return;
     const { pauseDavor } = ergebnis;
     entwurf.verwerfen(uebung.id);
-    // Fertig mit der Übung: Die nächste offene klappt von selbst auf.
-    entwurf.oeffnen(nr < eintrag.ziel.saetze ? uebung.id : undefined);
+    // Auch nach dem letzten Satz bleibt die Übung offen, weiter geht es mit „Nächste Übung“.
+    entwurf.oeffnen(uebung.id);
     melden('info', `Satz ${nr} gespeichert.`, {
       name: 'Rückgängig',
       ausfuehren: () => {
@@ -136,7 +132,10 @@ function NeuerSatz({ training, eintrag, uebung, baender, bestand, zielRir, entwu
   );
 }
 
-function GespeicherterSatz(props: Props & { satz: Satz }) {
+type SatzProps = Pick<Props, 'training' | 'uebung' | 'baender' | 'bestand' | 'zielRir'> & { satz: Satz };
+
+/** Antippen zum Ändern. Im laufenden Training und später beim Korrigieren. */
+export function GespeicherterSatz(props: SatzProps) {
   const { training, uebung, baender, bestand, zielRir, satz } = props;
   const [neu, setNeu] = useState<Eingabe & { rir?: Rir }>();
   const [fehlt, setFehlt] = useState<Feld>();
@@ -147,16 +146,19 @@ function GespeicherterSatz(props: Props & { satz: Satz }) {
     const last = lastText(satz, baender);
     return (
       <button
-        type="button" class="satz-alt" aria-label={`Satz ${satz.nr} ändern`}
+        type="button" class="satz-alt" aria-label={`Satz ${satz.nr} ändern: ${saetzeText([satz], baender)}`}
         onClick={() => {
           const { kg, wdh, bandId, rir } = satz;
           ungueltigRef.current.clear();
           setNeu({ wdh, ...(kg === undefined ? {} : { kg }), ...(bandId === undefined ? {} : { bandId }), ...(rir === undefined ? {} : { rir }) });
         }}
       >
-        <span class="leise">Satz {satz.nr}</span>
-        <strong>{last ? `${last} × ` : ''}{satz.wdh}{last ? '' : ' Wdh'}</strong>
-        <span class="leise">{satz.rir === undefined ? '' : `RIR ${rirText(satz.rir)}`}</span>
+        <svg class="symbol haken" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+        <span>
+          <strong>{last ? `${last} × ` : ''}{satz.wdh}{last ? '' : ' Wdh'}</strong>
+          <span class="leise">Satz {satz.nr}{satz.rir === undefined ? '' : ` · RIR ${rirText(satz.rir)}`}</span>
+        </span>
+        <svg class="symbol stift" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19 4 20ZM14 6.5 17.5 10" /></svg>
       </button>
     );
   }
@@ -204,7 +206,7 @@ function GespeicherterSatz(props: Props & { satz: Satz }) {
       />
       <div class="knopfreihe">
         <button type="button" class="knopf" onClick={() => void sichern()}>Speichern</button>
-        <button type="button" class="knopf zweit" onClick={() => void loeschen()}>Löschen</button>
+        <button type="button" class="knopf zweit" disabled={!darfSatzLoeschen(training)} onClick={() => void loeschen()}>Löschen</button>
         <button type="button" class="knopf zweit" onClick={() => setNeu(undefined)}>Zurück</button>
       </div>
     </div>
@@ -274,19 +276,19 @@ function Mehr({ training, eintrag, uebung, uebungen, entwurf }: Props) {
   );
 }
 
-function VorschlagText({ eintrag, uebung, letztes, baender, neuling }: Props) {
+function VorschlagText({ eintrag, uebung, letztes, baender, erste }: Props) {
   const { vorschlag, ziel } = eintrag;
   if (!letztes || !vorschlag) {
     return (
-      <div class="vorschlag" role="note" aria-label="Erstes Mal">
-        <strong>Zum ersten Mal</strong>
-        <p>{startHinweis(uebung, ziel)}</p>
-        {neuling && (
-          <p class="leise">
-            Trag ein, was du geschafft hast. Dann tippst du auf die Zahl, wie viele Wdh noch gegangen wären. Das heißt RIR und speichert den Satz.
-          </p>
-        )}
-      </div>
+      <details class="vorschlag" aria-label="Erstes Mal">
+        <summary>
+          <strong>{startHinweis(uebung, ziel)}</strong>
+          <span class="textknopf">Mehr</span>
+        </summary>
+        <p>Das ist dein erstes Mal. Trag ein, was du geschafft hast.</p>
+        <p>Dann tippst du auf die Zahl, wie viele Wdh noch gegangen wären. Das heißt RIR und speichert den Satz.</p>
+        {erste && <p>{AUFWAERMEN}</p>}
+      </details>
     );
   }
   const wdh = wdhVorgabe(vorschlag.wdh);
@@ -305,24 +307,49 @@ function VorschlagText({ eintrag, uebung, letztes, baender, neuling }: Props) {
   );
 }
 
+const AUFWAERMEN = 'Vorher 1 bis 2 leichte Aufwärmsätze, die trägst du nicht ein.';
+
 const zielText = ({ saetze, lo, hi }: TrainingsUebung['ziel']) =>
   lo === undefined || hi === undefined ? `${saetze} × offen` : `${saetze} × ${lo}–${hi}`;
 
+/** Nach dem letzten geplanten Satz. Der Nutzer entscheidet, wann es weitergeht. */
+function Abschluss({ training, uebung, entwurf, onBeenden, onZusatz }: Props & { onZusatz: (() => void) | undefined }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const danach = uebungDanach(training, uebung.id);
+  useEffect(() => {
+    if (onZusatz) insBild(ref.current);
+  }, [onZusatz]);
+  return (
+    <div ref={ref} class="abschluss">
+      {onZusatz && <button type="button" class="knopf zweit" onClick={onZusatz}>+ Satz</button>}
+      <button type="button" class={`knopf ${onZusatz ? '' : 'zweit'}`} onClick={() => (danach === undefined ? onBeenden() : entwurf.oeffnen(danach))}>
+        {danach === undefined ? 'Training beenden' : 'Nächste Übung'}
+      </button>
+    </div>
+  );
+}
+
 function Inhalt(props: Props): ComponentChildren {
-  const { training, eintrag, uebung, erste, zielRir } = props;
+  const { training, eintrag, uebung, erste, letztes, zielRir } = props;
   const { saetze, ziel, uebersprungen } = eintrag;
   // Gilt nur, bis der zusätzliche Satz gespeichert ist.
   const [zusatzNr, setZusatzNr] = useState<number>();
   const nr = saetze.length + 1;
-  const eingeben = !uebersprungen && (saetze.length < ziel.saetze || zusatzNr === nr);
+  const geschafft = !uebersprungen && saetze.length >= ziel.saetze;
+  const eingeben = !uebersprungen && (!geschafft || zusatzNr === nr);
+  const zusatz = useCallback(() => setZusatzNr(nr), [nr]);
   return (
     <>
       {uebung.tipp && <p class="leise">{uebung.tipp}</p>}
       {uebung.einseitig && <p class="leise">Ein Eintrag für beide Seiten, die schwächere zählt.</p>}
       {uebung.notiz && <p class="notiz">{uebung.notiz}</p>}
       <VorschlagText {...props} />
-      {erste && saetze.length === 0 && <p class="leise">Vorher 1 bis 2 leichte Aufwärmsätze, die trägst du nicht ein.</p>}
-      {saetze.map((satz) => <GespeicherterSatz key={satz.zeit} {...props} satz={satz} />)}
+      {erste && letztes && saetze.length === 0 && <p class="leise">{AUFWAERMEN}</p>}
+      {saetze.length > 0 && (
+        <ul class="satzliste" aria-label="Gespeicherte Sätze">
+          {saetze.map((satz) => <li key={satz.zeit}><GespeicherterSatz {...props} satz={satz} /></li>)}
+        </ul>
+      )}
       {eingeben && <NeuerSatz key={nr} {...props} nr={nr} />}
       {eingeben && <p class="leise ziel-rir">Ziel: RIR {zielRir[0]} bis {zielRir[1]}</p>}
       {uebersprungen && (
@@ -330,16 +357,14 @@ function Inhalt(props: Props): ComponentChildren {
           Doch machen
         </button>
       )}
-      {!uebersprungen && !eingeben && (
-        <button type="button" class="knopf zweit breit" onClick={() => setZusatzNr(nr)}>+ Satz</button>
-      )}
+      {geschafft && <Abschluss {...props} onZusatz={eingeben ? undefined : zusatz} />}
       <Mehr {...props} />
     </>
   );
 }
 
 export function Uebungskarte(props: Props) {
-  const { eintrag, uebung, offen, entwurf, neuling } = props;
+  const { eintrag, uebung, offen, entwurf } = props;
   const { saetze, ziel, uebersprungen } = eintrag;
   const karteRef = useRef<HTMLElement>(null);
   const warOffenRef = useRef(offen);
@@ -348,16 +373,16 @@ export function Uebungskarte(props: Props) {
     // Klappt eine andere Übung auf, soll sie oben im Bild stehen.
     if (offen && !warOffenRef.current) {
       karteRef.current?.scrollIntoView({ block: 'start' });
-      if (!neuling) insBild(karteRef.current?.querySelector('.satz-neu'));
+      insBild(karteRef.current?.querySelector('.satz-neu, .abschluss'));
     }
     warOffenRef.current = offen;
-  }, [offen, neuling]);
+  }, [offen]);
 
   const stand = uebersprungen && saetze.length === 0 ? 'übersprungen'
     : istErledigt(eintrag) ? `✓ ${saetze.length} ${saetze.length === 1 ? 'Satz' : 'Sätze'}`
     : saetze.length > 0 ? `${saetze.length} von ${ziel.saetze}` : zielText(ziel);
   return (
-    <section ref={karteRef} class={`karte uebung ${offen ? 'heute' : ''}`} aria-label={uebung.name}>
+    <section ref={karteRef} class="karte uebung" aria-label={uebung.name}>
       <h2>
         <button type="button" class="uebungskopf" aria-expanded={offen} onClick={() => entwurf.oeffnen(uebung.id)}>
           <span>{uebung.name}</span>

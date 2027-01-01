@@ -163,10 +163,38 @@ describe('beenden', () => {
     await satzSpeichern(db, id, 'incline', { ...satz(1, '17:05'), pauseEnde: zeit('2027-01-04', '17:08') });
     expect(await trainingBeenden(db, id, zeit('2027-01-04', '18:00'))).toBe(true);
     expect(await db.trainings.get(id)).toMatchObject({ status: 'fertig', ende: zeit('2027-01-04', '18:00') });
-    await trainingFortsetzen(db, id);
+    await trainingFortsetzen(db, id, '2027-01-04');
     const t = await laufend();
     expect(t.id).toBe(id);
     expect('ende' in t || 'pauseEnde' in t).toBe(false);
+  });
+  it('weitermachen geht nur am selben Tag, das Ende bleibt ohne neuen Satz das alte', async () => {
+    const { id } = await starten();
+    await satzSpeichern(db, id, 'incline', satz(1, '17:05'));
+    await trainingBeenden(db, id, zeit('2027-01-04', '17:10'));
+    const vorher = await db.trainings.get(id);
+    await expect(trainingFortsetzen(db, id, '2027-01-05')).rejects.toThrow();
+    expect(await db.trainings.get(id)).toEqual(vorher);
+    await trainingFortsetzen(db, id, '2027-01-04');
+    await trainingBeenden(db, id, zeit('2027-01-04', '22:00'));
+    expect(await db.trainings.get(id)).toMatchObject({ status: 'fertig', ende: zeit('2027-01-04', '17:05') });
+  });
+  it('ein beendetes Training lässt sich korrigieren und bleibt beendet, der letzte Satz bleibt', async () => {
+    const { id } = await starten();
+    await satzSpeichern(db, id, 'incline', satz(1, '17:05'));
+    await satzSpeichern(db, id, 'incline', satz(2, '17:08'));
+    await trainingBeenden(db, id, zeit('2027-01-04', '18:00'));
+    const vorher = (await db.trainings.get(id))!;
+    await satzAendern(db, id, 'incline', { ...satz(2, '17:08'), wdh: 9 });
+    await satzLoeschen(db, id, 'incline', 1);
+    const danach = (await db.trainings.get(id))!;
+    expect(danach.uebungen[0]!.saetze).toEqual([{ ...satz(1, '17:08'), wdh: 9 }]);
+    expect({ ...danach, uebungen: [] }).toEqual({ ...vorher, uebungen: [] });
+    await expect(satzLoeschen(db, id, 'incline', 1)).rejects.toThrow();
+    await satzEinfuegen(db, id, 'incline', satz(1, '17:05'));
+    expect((await db.trainings.get(id))!.uebungen[0]!.saetze.map(({ wdh }) => wdh)).toEqual([7, 9]);
+    // Neue Sätze nimmt ein beendetes Training nicht an.
+    await expect(satzSpeichern(db, id, 'incline', satz(3, '17:11'))).rejects.toThrow();
   });
   it('über Mitternacht bleibt das Startdatum, danach schließt es sich', async () => {
     await trainingStarten(db, 'upper-a', '2027-01-04', zeit('2027-01-04', '22:40'));

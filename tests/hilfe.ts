@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test';
-import type { Daten } from '../src/daten/modell.ts';
+import type { Daten, Design } from '../src/daten/modell.ts';
 import { volleDaten } from '../src/daten/testdaten.ts';
 
 export const backupText = (daten: unknown = volleDaten(), rest: object = {}): string =>
   JSON.stringify({
-    format: 'trainings-app-backup', formatVersion: 1, appVersion: '0.0.0', erstellt: '2027-02-01T10:00:00.000Z', daten, ...rest,
+    format: 'trainings-app-backup', formatVersion: 2, appVersion: '0.0.0', erstellt: '2027-02-01T10:00:00.000Z', daten, ...rest,
   });
 
 export const alsUpload = (text: string, name = 'backup.json') => ({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
@@ -31,6 +31,11 @@ export async function einspielen(page: Page, text: string): Promise<void> {
   await page.getByRole('button', { name: 'Alles ersetzen' }).click();
   await page.getByText('Backup eingespielt.').waitFor();
 }
+
+/** Die App ist hell, bis man in den Einstellungen etwas anderes wählt. */
+export const mitDesign = (daten: Daten, design: Design): Daten => ({
+  ...daten, einstellungen: daten.einstellungen.map((e) => ({ ...e, design })),
+});
 
 export const ohneLaufendes = (daten: Daten): Daten => ({
   ...daten, trainings: daten.trainings.filter(({ status }) => status === 'fertig'),

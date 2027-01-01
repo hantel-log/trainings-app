@@ -1,11 +1,11 @@
 import { lokalerTag } from '../regeln/datum.ts';
 import type { Datenbank } from './datenbank.ts';
-import type { Daten } from './modell.ts';
+import { designUebernehmen, type Daten } from './modell.ts';
 import { datenSchema, kopfSchema } from './schema.ts';
 import { jetztIso } from './zeit.ts';
 
 export const BACKUP_FORMAT = 'trainings-app-backup';
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 const START_FRIST_MS = 8000;
 
 const TABELLEN = [
@@ -91,10 +91,14 @@ export function backupPruefen(text: string): Backup {
     throw new BackupFehler('neuer');
   }
   const kopf = kopfSchema.safeParse(roh);
-  // Ältere Formate werden hier umgewandelt, sobald es welche gibt.
   const daten = kopf.success ? datenSchema.safeParse(kopf.data.daten) : undefined;
   if (!kopf.success || !daten?.success) throw new BackupFehler('kaputt');
-  return { erstellt: kopf.data.erstellt, daten: daten.data };
+  return {
+    erstellt: kopf.data.erstellt,
+    daten: kopf.data.formatVersion < 2
+      ? { ...daten.data, einstellungen: daten.data.einstellungen.map(designUebernehmen) }
+      : daten.data,
+  };
 }
 
 /** Ersetzt alles in einem Zug. Schlägt etwas fehl, bleibt der alte Stand. */

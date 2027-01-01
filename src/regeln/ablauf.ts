@@ -40,9 +40,15 @@ export function fehlendesFeld({ lasttyp }: Uebung, { kg, wdh, bandId }: Eingabe,
   return wdh !== undefined && wdh > 0 ? undefined : 'wdh';
 }
 
-/** Nächstes Gewicht für −/+. Beim Körpergewicht steht 0 für „ohne Zusatzgewicht“. */
-export function gewichtSchritt(bestand: Bestand, lasttyp: Lasttyp, kg: number, richtung: -1 | 1): number | undefined {
+/**
+ * Nächstes Gewicht für −/+. Beim Körpergewicht steht 0 für „ohne Zusatzgewicht“.
+ * Ist das Feld leer, beginnt + beim leichtesten einstellbaren. Ohne Bestand geht es vom letzten Mal aus weiter.
+ */
+export function gewichtSchritt(
+  bestand: Bestand, lasttyp: Lasttyp, eingestellt: number | undefined, richtung: -1 | 1, zuletzt = 0,
+): number | undefined {
   const gewichte = einstellbareGewichte(bestand, lasttyp === '2KH' ? '2KH' : '1KH');
+  const kg = eingestellt ?? (gewichte.length > 0 || lasttyp === 'KG' ? 0 : zuletzt);
   const neu = gewichte.length === 0
     ? kg + richtung * SCHRITT_OHNE_BESTAND_KG
     : richtung === 1 ? naechstSchwerer(gewichte, kg) : naechstLeichter(gewichte, kg);
@@ -76,23 +82,49 @@ export function nochWasOffen(training: Training, uebungId: string): boolean {
 
 const letzteZeit = (saetze: Satz[]): string => saetze.reduce((spaeteste, { zeit }) => (zeit > spaeteste ? zeit : spaeteste), '');
 
+const ersteOffene = (uebungen: TrainingsUebung[], ab: number): string | undefined =>
+  [...uebungen.slice(ab), ...uebungen.slice(0, ab)].find((eintrag) => !istErledigt(eintrag))?.uebungId;
+
+/** Wohin „Nächste Übung“ führt: die nächste offene hinter dieser, am Ende wieder von vorn. */
+export const uebungDanach = ({ uebungen }: Training, uebungId: string): string | undefined =>
+  ersteOffene(uebungen.filter((u) => u.uebungId !== uebungId), uebungen.findIndex((u) => u.uebungId === uebungId));
+
 /** Die Übung, an der zuletzt gearbeitet wurde, sonst die nächste offene. */
 export function naechsteUebung({ uebungen }: Training): string | undefined {
   let zuletzt = 0;
   uebungen.forEach(({ saetze }, i) => {
     if (letzteZeit(saetze) > letzteZeit(uebungen[zuletzt]?.saetze ?? [])) zuletzt = i;
   });
-  return [...uebungen.slice(zuletzt), ...uebungen.slice(0, zuletzt)].find((eintrag) => !istErledigt(eintrag))?.uebungId;
+  return ersteOffene(uebungen, zuletzt);
 }
 
 /** Zeitpunkt des letzten Satzes, ohne Satz der Start. */
 export const letzteAktivitaet = ({ beginn, uebungen }: Training): string =>
   letzteZeit(uebungen.flatMap(({ saetze }) => saetze)) || beginn;
 
+const stundenSeit = (zeit: string, jetzt: string): number => (Date.parse(jetzt) - Date.parse(zeit)) / 3_600_000;
+
+/** Wird ein Training am selben Tag noch einmal geöffnet und nur angesehen, endet es trotzdem mit seinem letzten Satz. */
+export const endeVon = (training: Training, jetzt: string): string =>
+  (stundenSeit(letzteAktivitaet(training), jetzt) > VERWAIST_NACH_STUNDEN ? letzteAktivitaet(training) : jetzt);
+
+/** Ältere Trainings lassen sich nur ansehen und korrigieren. */
+export const kannWeitermachen = ({ datum }: Training, heute: Tag): boolean => datum === heute;
+
+/** Ein beendetes Training behält mindestens einen Satz, sonst stünde ein leeres im Verlauf. */
+export const darfSatzLoeschen = ({ status, uebungen }: Training): boolean =>
+  status === 'laufend' || uebungen.reduce((summe, { saetze }) => summe + saetze.length, 0) > 1;
+
+/** Das zuletzt beendete Training. */
+export const letztesBeendete = (trainings: Training[]): Training | undefined =>
+  trainings
+    .filter(({ status }) => status === 'fertig')
+    .sort((a, b) => a.datum.localeCompare(b.datum) || a.beginn.localeCompare(b.beginn))
+    .at(-1);
+
 /** Ein vergessenes Training vom Vortag. Über Mitternacht darf man weitertrainieren. */
 export function istVerwaist(training: Training, heute: Tag, jetzt: string): boolean {
-  const stunden = (Date.parse(jetzt) - Date.parse(letzteAktivitaet(training))) / 3_600_000;
-  return training.datum < heute && stunden > VERWAIST_NACH_STUNDEN;
+  return training.datum < heute && stundenSeit(letzteAktivitaet(training), jetzt) > VERWAIST_NACH_STUNDEN;
 }
 
 export const rirText = (rir: Rir): string => (rir === 4 ? '4+' : String(rir));

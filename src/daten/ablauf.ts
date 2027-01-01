@@ -1,4 +1,4 @@
-import { hatSaetze, istVerwaist, letzteAktivitaet, type Eingabe } from '../regeln/ablauf.ts';
+import { darfSatzLoeschen, endeVon, hatSaetze, istVerwaist, kannWeitermachen, letzteAktivitaet, type Eingabe } from '../regeln/ablauf.ts';
 import type { Tag } from '../regeln/datum.ts';
 import { vorschlag } from '../regeln/progression.ts';
 import type { PlanTag, Rir, Satz, Training, TrainingsUebung, Ziel } from '../regeln/typen.ts';
@@ -56,6 +56,20 @@ async function aendern(db: Datenbank, id: string, neu: (bisher: Training) => Tra
     const bisher = await db.trainings.get(id);
     if (bisher?.status !== 'laufend') throw new Error('Dieses Training läuft nicht mehr');
     await db.trainings.put(await neu(bisher));
+  });
+}
+
+/** Gespeicherte Sätze lassen sich auch nach dem Beenden korrigieren. Status und Datum bleiben. */
+async function saetzeKorrigieren(
+  db: Datenbank, id: string, uebungId: string, neu: (bisher: Satz[], training: Training) => Satz[],
+): Promise<void> {
+  await db.transaction('rw', db.trainings, async () => {
+    const training = await db.trainings.get(id);
+    if (!training) throw new Error('Training fehlt');
+    await db.trainings.put({
+      ...training,
+      uebungen: training.uebungen.map((u) => (u.uebungId === uebungId ? { ...u, saetze: neu(u.saetze, training) } : u)),
+    });
   });
 }
 
@@ -119,14 +133,17 @@ export const satzZuruecknehmen = (
   }, pauseDavor));
 
 export const satzLoeschen = (db: Datenbank, id: string, uebungId: string, nr: number): Promise<void> =>
-  uebungAendern(db, id, uebungId, (u) => ({ ...u, saetze: nummerieren(u.saetze.filter((s) => s.nr !== nr)) }));
+  saetzeKorrigieren(db, id, uebungId, (saetze, training) => {
+    if (!darfSatzLoeschen(training)) throw new Error('Der letzte Satz bleibt');
+    return nummerieren(saetze.filter((s) => s.nr !== nr));
+  });
 
 /** Holt einen gelöschten Satz an seinen alten Platz zurück. */
 export const satzEinfuegen = (db: Datenbank, id: string, uebungId: string, satz: Satz): Promise<void> =>
-  uebungAendern(db, id, uebungId, (u) => ({ ...u, saetze: nummerieren(u.saetze.toSpliced(satz.nr - 1, 0, satz)) }));
+  saetzeKorrigieren(db, id, uebungId, (saetze) => nummerieren(saetze.toSpliced(satz.nr - 1, 0, satz)));
 
 export const satzAendern = (db: Datenbank, id: string, uebungId: string, satz: Satz): Promise<void> =>
-  uebungAendern(db, id, uebungId, (u) => ({ ...u, saetze: u.saetze.map((s) => (s.nr === satz.nr ? satz : s)) }));
+  saetzeKorrigieren(db, id, uebungId, (saetze) => saetze.map((s) => (s.nr === satz.nr ? satz : s)));
 
 export const ueberspringen = (db: Datenbank, id: string, uebungId: string, ja: boolean): Promise<void> =>
   uebungAendern(db, id, uebungId, (u) => (ja ? { ...u, uebersprungen: true } : ohne(u, 'uebersprungen')));
@@ -181,14 +198,14 @@ async function abschliessen(db: Datenbank, training: Training, ende: string): Pr
 export const trainingBeenden = (db: Datenbank, id: string, jetzt: string): Promise<boolean> =>
   db.transaction('rw', db.trainings, async () => {
     const training = await db.trainings.get(id);
-    return training?.status === 'laufend' ? abschliessen(db, training, jetzt) : training !== undefined;
+    return training?.status === 'laufend' ? abschliessen(db, training, endeVon(training, jetzt)) : training !== undefined;
   });
 
-/** „Doch weitermachen“ nach dem Beenden. */
-export const trainingFortsetzen = (db: Datenbank, id: string): Promise<void> =>
+/** „Weitermachen“ nach dem Beenden, nur am selben Tag. */
+export const trainingFortsetzen = (db: Datenbank, id: string, heute: Tag): Promise<void> =>
   db.transaction('rw', db.trainings, async () => {
     const training = await db.trainings.get(id);
-    if (!training || (await laufendes(db))) throw new Error('Fortsetzen geht nicht');
+    if (!training || !kannWeitermachen(training, heute) || (await laufendes(db))) throw new Error('Fortsetzen geht nicht');
     await db.trainings.put({ ...ohne(training, 'ende'), status: 'laufend' });
   });
 

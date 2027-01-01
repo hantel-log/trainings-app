@@ -1,7 +1,7 @@
 import type { Band } from '../regeln/typen.ts';
 import type { Datenbank } from './datenbank.ts';
 import { neueId } from './id.ts';
-import type { Einstellungen } from './modell.ts';
+import type { Design, Einstellungen } from './modell.ts';
 
 export const HOECHSTE_ANZAHL = 99;
 
@@ -19,6 +19,9 @@ export async function einstellungenAendern(
 
 export const signalSetzen = (db: Datenbank, neu: Partial<Pick<Einstellungen, 'ton' | 'vibration'>>): Promise<void> =>
   einstellungenAendern(db, (bisher) => ({ ...bisher, ...neu }));
+
+export const designSetzen = (db: Datenbank, design: Design): Promise<void> =>
+  einstellungenAendern(db, (bisher) => ({ ...bisher, design }));
 
 export const stangeSetzen = (db: Datenbank, kg: number | undefined): Promise<void> =>
   einstellungenAendern(db, (bisher) => {
