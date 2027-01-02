@@ -8,6 +8,7 @@ import { jetztIso } from '../daten/zeit.ts';
 import { letztesBeendete } from '../regeln/ablauf.ts';
 import { tagKurz, wochentag, wochentagKurz } from '../regeln/datum.ts';
 import type { Ziel } from '../regeln/typen.ts';
+import { ErgometerKarte } from './ergometer-karte.tsx';
 import { LaufendesTraining } from './laufendes-training.tsx';
 import { Zusammenfassung } from './zusammenfassung.tsx';
 
@@ -17,6 +18,7 @@ const laden = async () => ({
   trainings: await db.trainings.toArray(),
   baender: await db.baender.toArray(),
   app: await db.einstellungen.get('app'),
+  ergometer: await db.ergometer.toArray(),
 });
 export type TrainingsDaten = Awaited<ReturnType<typeof laden>>;
 
@@ -25,6 +27,7 @@ const zielText = ({ saetze, lo, hi }: Ziel) => `${saetze} × ${lo === undefined 
 function Plan({ daten, onAnsehen }: { daten: TrainingsDaten; onAnsehen: (id: string) => void }) {
   const letztes = letztesBeendete(daten.trainings);
   const heute = useHeute();
+  const [eintragen, setEintragen] = useState(false);
   const tagNr = wochentag(heute);
   const namen = new Map(daten.uebungen.map((uebung) => [uebung.id, uebung]));
   const tage = [...daten.tage].sort((a, b) => Math.min(...a.wochentage) - Math.min(...b.wochentage));
@@ -42,7 +45,9 @@ function Plan({ daten, onAnsehen }: { daten: TrainingsDaten; onAnsehen: (id: str
           <button type="button" class="textknopf" onClick={() => onAnsehen(letztes.id)}>Öffnen</button>
         </section>
       )}
-      {tage.map(({ id, name, art, wochentage, uebungen }) => (
+      {tage.map(({ id, name, art, wochentage, uebungen }) => (art === 'ergometer' && eintragen ? (
+        <ErgometerKarte key={`${id}-${heute}`} eintraege={daten.ergometer} heute={heute} />
+      ) : (
         <section key={id} class={`karte ${wochentage.includes(tagNr) ? 'heute' : ''}`}>
           <div class="plankopf">
             <h2>{name}</h2>
@@ -67,8 +72,16 @@ function Plan({ daten, onAnsehen }: { daten: TrainingsDaten; onAnsehen: (id: str
               Starten
             </button>
           )}
+          {art === 'ergometer' && (
+            <button
+              type="button" class={`knopf breit ${wochentage.includes(tagNr) ? '' : 'zweit'}`} aria-label={`${name} eintragen`}
+              onClick={() => setEintragen(true)}
+            >
+              Eintragen
+            </button>
+          )}
         </section>
-      ))}
+      )))}
     </>
   );
 }

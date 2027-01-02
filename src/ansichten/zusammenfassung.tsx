@@ -1,6 +1,7 @@
-import { hinweisSchliessen, speichern } from '../bausteine/meldungen.tsx';
+import { hinweisSchliessen, melden, speichern } from '../bausteine/meldungen.tsx';
 import { trainingFortsetzen } from '../daten/ablauf.ts';
 import { db } from '../daten/datenbank.ts';
+import { trainingLoeschen, trainingZurueckholen } from '../daten/tagebuch.ts';
 import { fortschritt, kannWeitermachen, saetzeText, vergleich } from '../regeln/ablauf.ts';
 import { tagAusgeschrieben, type Tag } from '../regeln/datum.ts';
 import type { Training } from '../regeln/typen.ts';
@@ -8,6 +9,8 @@ import { verlaufFuer } from '../regeln/verlauf.ts';
 import { zielRir } from '../regeln/progression.ts';
 import type { TrainingsDaten } from './training.tsx';
 import { GespeicherterSatz } from './uebungskarte.tsx';
+
+const LOESCHEN_RUECKGAENGIG_MS = 15_000;
 
 interface Props {
   training: Training;
@@ -24,6 +27,17 @@ export function Zusammenfassung({ training, daten, frisch, heute, onSchliessen }
     if (!(await speichern(() => trainingFortsetzen(db, training.id, heute)))) return;
     hinweisSchliessen();
     onSchliessen();
+  };
+  const loeschen = async () => {
+    let weg: Training | undefined;
+    if (!(await speichern(async () => { weg = await trainingLoeschen(db, training.id); }))) return;
+    const alt = weg;
+    onSchliessen();
+    if (alt) {
+      melden('info', 'Training gelöscht.', {
+        name: 'Rückgängig', ausfuehren: () => void speichern(() => trainingZurueckholen(db, alt)),
+      }, LOESCHEN_RUECKGAENGIG_MS);
+    }
   };
   const { gemacht, gesamt } = fortschritt(training);
   const davor = daten.trainings.filter(({ id, datum, beginn }) =>
@@ -69,6 +83,7 @@ export function Zusammenfassung({ training, daten, frisch, heute, onSchliessen }
           {frisch ? 'Doch weitermachen' : 'Weitermachen'}
         </button>
       )}
+      <button type="button" class="textknopf loeschen" onClick={() => void loeschen()}>Training löschen</button>
     </>
   );
 }

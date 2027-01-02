@@ -5,6 +5,7 @@ interface Meldung {
   art: 'fehler' | 'info';
   text: string;
   aktion?: { name: string; ausfuehren: () => void };
+  dauerMs?: number;
 }
 
 const INFO_DAUER_MS = 6000;
@@ -17,9 +18,9 @@ function setzen(neu: Meldung | undefined): void {
   zeigen(neu);
 }
 
-export function melden(art: Meldung['art'], text: string, aktion?: Meldung['aktion']): void {
+export function melden(art: Meldung['art'], text: string, aktion?: Meldung['aktion'], dauerMs?: number): void {
   nr += 1;
-  setzen({ nr, art, text, ...(aktion ? { aktion } : {}) });
+  setzen({ nr, art, text, ...(aktion ? { aktion } : {}), ...(dauerMs === undefined ? {} : { dauerMs }) });
 }
 
 /** Nimmt einen Hinweis weg, dessen „Rückgängig“ nicht mehr passt. Fehler bleiben stehen. */
@@ -51,7 +52,7 @@ export function Meldungen() {
   }, []);
   useEffect(() => {
     if (aktuell?.art !== 'info') return undefined;
-    const uhr = setTimeout(() => setzen(undefined), INFO_DAUER_MS);
+    const uhr = setTimeout(() => setzen(undefined), aktuell.dauerMs ?? INFO_DAUER_MS);
     return () => clearTimeout(uhr);
   }, [aktuell]);
 

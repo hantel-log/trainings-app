@@ -70,9 +70,12 @@ Kein Bau ohne neue Entscheidung. Möglich sind: grobe Wdh-Zählung und Tempo auf
 Leiste unten: **Heute · Training · Fortschritt**, ab Phase 2 **Essen**, ab Phase 3 **Mobility**. Einstellungen über das Zahnrad auf Heute.
 
 ### 3.1 Heute
-- Karte „Training": Einheit laut Wochentag, Knopf „Starten" oder „Fortsetzen". Darunter offene Einheiten dieser Woche.
-- Ergometer-Tag: Minuten und Puls eintragen, „Erledigt".
-- Karte „Gewicht": heutiger Wert, 7-Tage-Schnitt.
+- Karte „Training": Einheit laut Wochentag, Knopf „Starten" oder „Fortsetzen".
+- Darunter „Diese Woche noch offen": Krafteinheiten von Montag bis gestern, die in dieser Woche noch nicht gemacht sind, mit „Starten". Am Montag beginnt die Liste neu. Bei laufendem Training ist sie ausgeblendet. Verpasstes Ergometer erscheint nicht.
+- Ergometer-Tag: Karte mit Minuten und Puls (Puls freiwillig), „Erledigt". An anderen Tagen trägt man im Reiter Training ein.
+- Karte „Gewicht": Wert von heute, darunter der Schnitt der letzten 7 Tage mit der Anzahl der Werte, ohne Wertung. Drei Werte pro Woche sind normal. Höchstens ein Wert pro Tag.
+- Weicht ein Gewicht um mehr als 5 % vom zeitlich nächsten anderen Wert ab, fragt die App vor dem Speichern nach.
+- Gewicht und Ergometer lassen sich für vergangene Tage nachtragen, ändern und löschen (mit „Rückgängig"). Die Zukunft geht nicht.
 - Ab Phase 2: Kalorien und Protein, gegessen und übrig. Ab Phase 3: Mobility-Einheit.
 - Backup-Hinweis, wenn fällig (Abschnitt 7).
 
@@ -92,6 +95,8 @@ Leiste unten: **Heute · Training · Fortschritt**, ab Phase 2 **Essen**, ab Pha
 - Einseitige Übungen: ein Eintrag für beide Seiten, es zählt die schwächere.
 - „1 bis 2 leichte Aufwärmsätze" als Hinweis nur bei der ersten Übung. Aufwärmsätze werden nicht gespeichert.
 - „Fertig": Zusammenfassung mit Vergleich zum letzten Mal.
+- Ein beendetes Training lässt sich ganz löschen, mit „Rückgängig".
+- Im Reiter Training hat die Ergometer-Karte „Eintragen".
 - Das zuletzt beendete Training steht oben im Reiter Training. Es lässt sich ansehen, und seine Sätze lassen sich dort ändern und löschen. Nur der letzte verbliebene Satz nicht, sonst wäre das Training leer. „Weitermachen" gibt es nur, wenn das Training das Datum von heute hat.
 
 **Pausentimer:** Leiste unten, Standard 2:30, pro Übung änderbar, ±15 s, abbrechbar. Am Ende Ton und Vibration (beides abschaltbar), dazu ein farbiger Rahmen um den ganzen Bildschirm und eine große Meldung, bis der Nutzer tippt, höchstens 15 Minuten. So reicht es auch bei stummem Handy. Der Bildschirm bleibt im Training an (Screen Wake Lock), nach jedem App-Wechsel neu angefordert. Nach 30 Minuten ohne Berührung darf er ausgehen. Bei gesperrtem Bildschirm oder anderer App ist das Signal nicht garantiert. Das steht so in den Einstellungen.
@@ -159,7 +164,7 @@ Lasttyp: `2KH` = kg je Hand, `1KH` = eine Hantel, `BAND`, `KG` = Körpergewicht 
 | legraise | Beinheben hängend | KG | 2 × 8–12 | Zu schwer: Knie anziehen |
 | crunch | Crunch, Schrägbank | KG | 2 × 12–15 | Füße im Halter |
 
-Mi und Fr: Ergometer, Startwert 35 Min, nach 4 Wochen Vorschlag 45 Min. So: Pause.
+Mi und Fr: Ergometer, Startwert 35 Min. Vorausgefüllt ist der letzte Eintrag. 45 Min schlägt die App erst vor, wenn der erste Eintrag mindestens 4 Wochen her ist und in den letzten 4 Wochen mindestens 6 Einheiten eingetragen sind. Der Nutzer entscheidet selbst. So: Pause.
 
 `lateral` kommt zweimal pro Woche vor und hat **einen** gemeinsamen Verlauf.
 

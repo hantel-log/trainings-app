@@ -45,5 +45,21 @@ export const SCHRITT_OHNE_BESTAND_KG = 0.5;
 export const PAUSEN_SCHRITT_SEK = 15;
 export const HOECHSTE_PAUSE_SEK = 600;
 
+/** Körpergewicht */
+export const SCHNITT_TAGE = 7;
+/** Ab dieser Abweichung fragt die App vor dem Speichern nach */
+export const GEWICHT_NACHFRAGE_ANTEIL = 0.05;
+export const KOERPERGEWICHT_MIN_KG = 20;
+export const KOERPERGEWICHT_MAX_KG = 300;
+
+/** Ergometer */
+export const ERGOMETER_START_MIN = 35;
+export const ERGOMETER_ZIEL_MIN = 45;
+export const ERGOMETER_ERHOEHEN_NACH_TAGEN = 28;
+export const ERGOMETER_ERHOEHEN_AB_EINHEITEN = 6;
+export const ERGOMETER_MAX_MIN = 300;
+export const PULS_MIN = 30;
+export const PULS_MAX = 250;
+
 /** Gegen Rundungsfehler beim Vergleichen */
 export const EPSILON = 1e-6;
